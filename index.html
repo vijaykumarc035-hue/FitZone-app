@@ -101,7 +101,7 @@ footer{text-align:center;color:#718096;padding:25px}
     <div class="card">
       <h2>My Bookings</h2>
       <div id="myBookings">
-        <p class="muted">No bookings yet.</p>
+        <p class="muted">No bookings in this session yet.</p>
       </div>
     </div>
 
@@ -126,7 +126,7 @@ footer{text-align:center;color:#718096;padding:25px}
 
     <p id="bookingPrice" class="price"></p>
 
-    <button style="width:100%" onclick="confirmBooking()">Confirm Booking</button>
+    <button id="confirmBookingButton" style="width:100%" onclick="confirmBooking()">Confirm Booking</button>
     <p id="bookingMessage"></p>
   </div>
 </div>
@@ -134,16 +134,16 @@ footer{text-align:center;color:#718096;padding:25px}
 <footer>© 2026 FitZone. Your fitness, your journey.</footer>
 
 <script>
+
 // SUPABASE PROJECT DETAILS
 const SUPABASE_URL = "https://iwegnauxgklcxzbgxlgy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_e5D-ZoffihaefV1OYEUzlQ_FgEvLAIj";
 
-// Create Supabase connection
 let db = null;
 
 try {
   if (!window.supabase) {
-    throw new Error("Supabase library did not load. Check your internet connection.");
+    throw new Error("Supabase library did not load.");
   }
 
   db = window.supabase.createClient(
@@ -158,6 +158,7 @@ let currentPhone = "";
 let programs = [];
 let trainers = [];
 let selectedTrainer = null;
+let sessionBookings = [];
 
 const programEmojis = {
   strength: "🏋️",
@@ -169,7 +170,7 @@ const programEmojis = {
   weightloss: "🔥"
 };
 
-// Login using demo OTP
+// DEMO LOGIN
 function sendOTP() {
   const phone = document.getElementById("phone").value.trim();
   const message = document.getElementById("loginMessage");
@@ -213,13 +214,15 @@ function showDashboard() {
 function logout() {
   localStorage.removeItem("fitzone_phone");
   currentPhone = "";
+  sessionBookings = [];
+
   document.getElementById("dashboard").classList.add("hidden");
   document.getElementById("loginSection").classList.remove("hidden");
   document.getElementById("otpSection").classList.add("hidden");
   document.getElementById("otp").value = "";
 }
 
-// Escape database text before displaying it
+// SAFE DISPLAY
 function safeText(value) {
   return String(value ?? "").replace(/[&<>"']/g, character => ({
     "&": "&amp;",
@@ -230,7 +233,7 @@ function safeText(value) {
   })[character]);
 }
 
-// Load programs and trainers from Supabase
+// LOAD PROGRAMS AND TRAINERS
 async function loadDashboard() {
   const connectionMessage = document.getElementById("connectionMessage");
   const programList = document.getElementById("programList");
@@ -240,7 +243,7 @@ async function loadDashboard() {
 
   if (!db) {
     connectionMessage.className = "message error";
-    connectionMessage.textContent = "Supabase could not initialize. Check the connection and reload the website.";
+    connectionMessage.textContent = "Supabase could not initialize. Check your connection.";
     return;
   }
 
@@ -271,26 +274,25 @@ async function loadDashboard() {
     connectionMessage.className = "message success";
     connectionMessage.textContent =
       "Successfully connected! " + programs.length +
-      " programs and " + trainers.length + " trainers loaded from Supabase.";
+      " programs and " + trainers.length + " trainers loaded.";
 
   } catch (error) {
-    console.error("FitZone dashboard error:", error);
+    console.error("Dashboard error:", error);
 
     connectionMessage.className = "message error";
-    connectionMessage.textContent =
-      "Could not load dashboard: " + error.message;
+    connectionMessage.textContent = "Could not load dashboard: " + error.message;
 
     programList.innerHTML =
-      '<p class="muted">Unable to load programs. Please check the error above.</p>';
+      "<p>Unable to load programs. Please check the error above.</p>";
   }
 }
 
-// Display programs
+// DISPLAY PROGRAMS
 function renderPrograms() {
   const list = document.getElementById("programList");
 
   if (!programs.length) {
-    list.innerHTML = "<p>No fitness programs found in the database.</p>";
+    list.innerHTML = "<p>No fitness programs found.</p>";
     return;
   }
 
@@ -304,7 +306,7 @@ function renderPrograms() {
   `).join("");
 }
 
-// Display trainers belonging to selected program
+// DISPLAY TRAINERS BY PROGRAM
 function selectProgram(programId, element) {
   document.querySelectorAll(".program").forEach(card => {
     card.classList.remove("selected");
@@ -313,11 +315,13 @@ function selectProgram(programId, element) {
   element.classList.add("selected");
 
   const program = programs.find(item => item.id === programId);
+
   const matchingTrainers = trainers.filter(
     trainer => trainer.program_id === programId
   );
 
   document.getElementById("trainerSection").classList.remove("hidden");
+
   document.getElementById("trainerHeading").textContent =
     (program ? program.name : "Program") + " Trainers";
 
@@ -338,7 +342,7 @@ function selectProgram(programId, element) {
   `).join("");
 }
 
-// Booking modal
+// OPEN BOOKING MODAL
 function openBooking(trainerId) {
   selectedTrainer = trainers.find(
     trainer => Number(trainer.id) === Number(trainerId)
@@ -363,10 +367,12 @@ function closeBooking() {
   document.getElementById("bookingModal").classList.add("hidden");
 }
 
-function confirmBooking() {
+// SAVE BOOKING TO SUPABASE
+async function confirmBooking() {
   const date = document.getElementById("bookingDate").value;
   const time = document.getElementById("bookingTime").value;
   const message = document.getElementById("bookingMessage");
+  const button = document.getElementById("confirmBookingButton");
 
   if (!date || !time) {
     message.className = "message error";
@@ -374,61 +380,94 @@ function confirmBooking() {
     return;
   }
 
-  if (!selectedTrainer) return;
-
-  const booking = {
-    phone: currentPhone,
-    trainerId: selectedTrainer.id,
-    trainerName: selectedTrainer.name,
-    date: date,
-    time: time,
-    price: selectedTrainer.hourly_price,
-    status: "Pending"
-  };
-
-  const allBookings = JSON.parse(
-    localStorage.getItem("fitzone_bookings") || "[]"
-  );
-
-  allBookings.push(booking);
-  localStorage.setItem("fitzone_bookings", JSON.stringify(allBookings));
-
-  message.className = "message success";
-  message.textContent = "Booking saved in this browser!";
-
-  showBookings();
-
-  setTimeout(closeBooking, 1000);
-}
-
-// Show bookings saved in this browser
-function showBookings() {
-  const allBookings = JSON.parse(
-    localStorage.getItem("fitzone_bookings") || "[]"
-  );
-
-  const myBookings = allBookings.filter(
-    booking => booking.phone === currentPhone
-  );
-
-  const list = document.getElementById("myBookings");
-
-  if (!myBookings.length) {
-    list.innerHTML = '<p class="muted">No bookings yet.</p>';
+  if (!selectedTrainer || !currentPhone || !db) {
+    message.className = "message error";
+    message.textContent = "Please log in and try again.";
     return;
   }
 
-  list.innerHTML = myBookings.map(booking => `
+  if (date < new Date().toLocaleDateString("en-CA")) {
+    message.className = "message error";
+    message.textContent = "Please select today or a future date.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  message.className = "message info";
+  message.textContent = "Saving your booking...";
+
+  try {
+    const { data, error } = await db
+      .from("bookings")
+      .insert([{
+        user_phone: currentPhone,
+        trainer_id: selectedTrainer.id,
+        booking_date: date,
+        booking_time: time,
+        price: selectedTrainer.hourly_price,
+        status: "pending"
+      }])
+      .select("id,trainer_id,booking_date,booking_time,price,status")
+      .single();
+
+    if (error) {
+      throw error;
+    }
+
+    sessionBookings.push({
+      id: data.id,
+      trainerName: selectedTrainer.name,
+      date: data.booking_date,
+      time: data.booking_time,
+      price: data.price,
+      status: data.status
+    });
+
+    message.className = "message success";
+    message.textContent = "Booking successfully saved to Supabase!";
+
+    showBookings();
+
+    setTimeout(() => {
+      closeBooking();
+    }, 1500);
+
+  } catch (error) {
+    console.error("Booking error:", error);
+
+    message.className = "message error";
+    message.textContent = "Booking failed: " + error.message;
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Confirm Booking";
+  }
+}
+
+// SHOW BOOKINGS CREATED DURING THIS SESSION
+function showBookings() {
+  const list = document.getElementById("myBookings");
+
+  if (!sessionBookings.length) {
+    list.innerHTML =
+      '<p class="muted">No bookings created in this session yet.</p>';
+    return;
+  }
+
+  list.innerHTML = sessionBookings.map(booking => `
     <div class="trainer">
       <h3>${safeText(booking.trainerName)}</h3>
       <p class="muted">${safeText(booking.date)} at ${safeText(booking.time)}</p>
       <p class="price">₹${Number(booking.price).toLocaleString("en-IN")}</p>
       <p class="muted">Status: ${safeText(booking.status)}</p>
+      <p class="muted">Booking ID: ${safeText(booking.id)}</p>
     </div>
   `).join("");
 }
 
-// Restore demo login on page refresh
+// RESTORE DEMO LOGIN
 window.addEventListener("load", () => {
   const savedPhone = localStorage.getItem("fitzone_phone");
 
@@ -437,6 +476,7 @@ window.addEventListener("load", () => {
     showDashboard();
   }
 });
+
 </script>
 
 </body>
