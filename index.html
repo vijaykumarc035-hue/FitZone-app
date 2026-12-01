@@ -3,45 +3,205 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FitZone | Your Fitness Journey</title>
+<title>FitZone - Fitness Platform</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#172033}
-header{background:#142d4e;color:white;padding:22px 18px;text-align:center}
-header h1{margin:0;font-size:28px}
-header p{margin:7px 0 0;color:#d5e4f7}
-.container{max-width:1050px;margin:25px auto;padding:0 16px}
-.card{background:white;border-radius:15px;padding:22px;margin-bottom:18px;box-shadow:0 3px 14px #17203312}
-h2{margin-top:0}
-input,button{font:inherit}
-input{width:100%;padding:13px;border:1px solid #ccd5e2;border-radius:9px;margin:8px 0 15px}
-button{border:0;border-radius:9px;padding:12px 18px;background:#1769d2;color:white;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-.secondary{background:#e8eef7;color:#173253}
-.hidden{display:none!important}
-.message{padding:12px;border-radius:9px;margin:12px 0;font-size:14px;overflow-wrap:anywhere}
-.success{background:#e5f7eb;color:#176334}
-.error{background:#fff0ef;color:#a12820}
-.info{background:#eaf2ff;color:#194d89}
-.program-grid,.trainer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
-.program,.trainer{border:1px solid #e0e7f0;border-radius:12px;padding:17px;background:#fff}
-.program{cursor:pointer;transition:.2s}
-.program:hover{border-color:#1769d2;transform:translateY(-2px)}
-.program.selected{border:2px solid #1769d2;background:#f1f6ff}
-.emoji{font-size:30px}
-.program h3,.trainer h3{margin:9px 0}
-.muted{color:#66758a;font-size:14px}
-.price{font-weight:bold;color:#1769d2;font-size:18px}
-.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.trainer-heading{margin-bottom:15px}
-footer{text-align:center;color:#718096;padding:25px}
-#bookingModal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:15px;z-index:5}
-#bookingModal .card{width:100%;max-width:430px;margin:0}
-#bookingModal label{display:block;font-size:14px;font-weight:bold;margin-top:10px}
-#bookingModal button{margin-top:10px}
-@media(max-width:500px){header h1{font-size:24px}.container{margin:15px auto}.card{padding:17px}}
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f7fb;
+  color: #222;
+}
+
+header {
+  background: #173d70;
+  color: white;
+  padding: 18px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 25px;
+}
+
+.container {
+  max-width: 1050px;
+  margin: auto;
+  padding: 22px;
+}
+
+.card {
+  background: white;
+  padding: 22px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.06);
+}
+
+h2 {
+  margin-top: 0;
+  color: #244b85;
+  font-size: 21px;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0 14px;
+  border: 1px solid #d4dce8;
+  border-radius: 7px;
+  font-size: 15px;
+}
+
+button {
+  background: #2463a8;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 7px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #174b85;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: #66788e;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.muted {
+  color: #68778a;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.message {
+  padding: 12px;
+  border-radius: 7px;
+  margin: 12px 0;
+}
+
+.error {
+  background: #ffe9e9;
+  color: #a52323;
+}
+
+.program-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+}
+
+.program {
+  background: white;
+  border: 1px solid #e0e7f0;
+  border-radius: 12px;
+  padding: 20px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.program:hover {
+  border-color: #2463a8;
+  transform: translateY(-3px);
+  box-shadow: 0 4px 12px rgba(0,0,0,.08);
+}
+
+.program h3 {
+  color: #244b85;
+  margin: 10px 0;
+}
+
+.emoji {
+  font-size: 32px;
+}
+
+.trainer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 15px;
+}
+
+.trainer {
+  background: white;
+  border: 1px solid #e0e7f0;
+  padding: 18px;
+  border-radius: 10px;
+}
+
+.trainer h3 {
+  margin-top: 0;
+  color: #244b85;
+}
+
+.price {
+  color: #14834c;
+  font-weight: bold;
+  font-size: 17px;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
+  z-index: 10;
+}
+
+.modal-content {
+  background: white;
+  width: 100%;
+  max-width: 430px;
+  padding: 24px;
+  border-radius: 12px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+footer {
+  text-align: center;
+  padding: 22px;
+  color: #68778a;
+}
+
+@media(max-width: 600px) {
+  .container {
+    padding: 14px;
+  }
+
+  header h1 {
+    font-size: 21px;
+  }
+}
 </style>
 </head>
 
@@ -49,204 +209,229 @@ footer{text-align:center;color:#718096;padding:25px}
 
 <header>
   <h1>💪 FitZone</h1>
-  <p>Your fitness, your journey.</p>
+  <button id="logoutButton" class="secondary hidden" onclick="logout()">Logout</button>
 </header>
 
-<main class="container">
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="container">
+  <div class="card">
+    <h2>Welcome to FitZone</h2>
+    <p class="muted">Your fitness journey starts here.</p>
 
-<section id="loginSection" class="card">
-  <h2>Welcome to FitZone</h2>
-  <p class="muted">Enter your mobile number to continue.</p>
+    <label for="phone">Mobile Number</label>
+    <input
+      id="phone"
+      type="tel"
+      maxlength="10"
+      placeholder="Enter 10-digit mobile number"
+    >
 
-  <label for="phone">Mobile number</label>
-  <input id="phone" type="tel" maxlength="10" placeholder="Enter 10-digit mobile number">
+    <button id="sendOtpButton" onclick="sendOTP()">Continue</button>
 
-  <button onclick="sendOTP()">Continue</button>
+    <div id="otpSection" class="hidden">
+      <p class="muted">Enter the demo OTP: 123456</p>
 
-  <div id="otpSection" class="hidden">
-    <p class="info message">Development demo OTP: 123456</p>
-    <label for="otp">Enter OTP</label>
-    <input id="otp" type="text" maxlength="6" placeholder="Enter 123456">
-    <button onclick="verifyOTP()">Verify OTP</button>
-  </div>
+      <label for="otp">OTP</label>
+      <input
+        id="otp"
+        type="text"
+        maxlength="6"
+        placeholder="Enter OTP"
+      >
 
-  <p id="loginMessage"></p>
-</section>
-
-<section id="dashboard" class="hidden">
-
-  <div class="card topline">
-    <div>
-      <h2>Fitness Dashboard</h2>
-      <p class="muted">Choose your fitness program to explore trainers.</p>
+      <button onclick="verifyOTP()">Verify OTP</button>
     </div>
-    <button class="secondary" onclick="logout()">Logout</button>
-  </div>
 
-  <div id="dashboardError" class="message error hidden"></div>
+    <div id="loginError" class="message error hidden"></div>
+
+    <p class="muted">
+      Development mode: demo OTP only. This is not real SMS verification.
+    </p>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="container hidden">
 
   <div class="card">
-    <h2>Explore Fitness Programs</h2>
-    <div id="programList" class="program-grid">
-      <p>Loading programs...</p>
-    </div>
+    <h2>Welcome to FitZone!</h2>
+    <p class="muted">Choose a fitness program to explore available trainers.</p>
   </div>
 
+  <div class="card">
+    <h2>Fitness Programs</h2>
+    <div id="programList" class="program-grid"></div>
+    <div id="dashboardError" class="message error hidden"></div>
+  </div>
+
+  <!-- TRAINERS APPEAR ONLY AFTER PROGRAM SELECTION -->
   <div id="trainerSection" class="card hidden">
-    <h2 id="trainerHeading" class="trainer-heading">Available Trainers</h2>
+    <div class="actions" style="justify-content:space-between;align-items:center">
+      <h2 id="trainerHeading">Available Trainers</h2>
+      <button class="secondary" onclick="backToPrograms()">Back to Programs</button>
+    </div>
+
     <div id="trainerList" class="trainer-grid"></div>
   </div>
 
+  <!-- BOOKINGS -->
   <div class="card">
     <h2>My Bookings</h2>
-    <div id="myBookings">
+    <div id="bookingList">
       <p class="muted">No bookings in this session yet.</p>
     </div>
   </div>
 
-</section>
+</div>
 
-</main>
+<!-- BOOKING MODAL -->
+<div id="bookingModal" class="modal hidden">
+  <div class="modal-content">
+    <h2>Book Your Trainer</h2>
 
-<div id="bookingModal" class="hidden">
-  <div class="card">
-    <div class="topline">
-      <h2>Book a Session</h2>
-      <button class="secondary" onclick="closeBooking()">✕</button>
+    <div id="selectedTrainerInfo"></div>
+
+    <label for="bookingDate">Select Date</label>
+    <input type="date" id="bookingDate">
+
+    <label for="bookingTime">Select Time</label>
+    <input type="time" id="bookingTime">
+
+    <div id="bookingError" class="message error hidden"></div>
+
+    <div class="actions">
+      <button id="confirmBookingButton" onclick="confirmBooking()">Confirm Booking</button>
+      <button class="secondary" onclick="closeBooking()">Cancel</button>
     </div>
-
-    <p id="bookingTrainer"></p>
-
-    <label for="bookingDate">Select date</label>
-    <input id="bookingDate" type="date">
-
-    <label for="bookingTime">Select time</label>
-    <input id="bookingTime" type="time">
-
-    <p id="bookingPrice" class="price"></p>
-
-    <button id="confirmBookingButton" style="width:100%" onclick="confirmBooking()">Confirm Booking</button>
-    <p id="bookingMessage"></p>
   </div>
 </div>
 
-<footer>© 2026 FitZone. Your fitness, your journey.</footer>
+<footer>
+  © 2026 FitZone. All rights reserved.
+</footer>
 
 <script>
+/* SUPABASE CONFIGURATION */
 
 const SUPABASE_URL = "https://iwegnauxgklcxzbgxlgy.supabase.co";
+
 const SUPABASE_KEY = "sb_publishable_e5D-ZoffihaefV1OYEUzlQ_FgEvLAIj";
 
-let db = null;
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-try {
-  if (!window.supabase) throw new Error("Supabase library did not load.");
-  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-} catch(error) {
-  console.error(error);
-}
+/* APP DATA */
 
-let currentPhone = "";
 let programs = [];
 let trainers = [];
+let currentPhone = localStorage.getItem("fitzone_phone") || "";
 let selectedTrainer = null;
 let sessionBookings = [];
 
 const programEmojis = {
-  strength:"🏋️",
-  yoga:"🧘",
-  zumba:"💃",
-  personal:"🎯",
-  cardio:"🏃",
-  weightgain:"💪",
-  weightloss:"🔥"
+  strength: "🏋️",
+  yoga: "🧘",
+  zumba: "💃",
+  personal: "🤸",
+  cardio: "🏃",
+  weightgain: "🥗",
+  weightloss: "🔥"
 };
 
+/* HELPER */
+
+function safeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function showError(elementId, message) {
+  const element = document.getElementById(elementId);
+  element.textContent = message;
+  element.classList.remove("hidden");
+}
+
+function clearError(elementId) {
+  const element = document.getElementById(elementId);
+  element.textContent = "";
+  element.classList.add("hidden");
+}
+
+/* LOGIN */
+
 function sendOTP() {
+  clearError("loginError");
+
   const phone = document.getElementById("phone").value.trim();
-  const message = document.getElementById("loginMessage");
 
   if (!/^[6-9]\d{9}$/.test(phone)) {
-    message.className = "message error";
-    message.textContent = "Please enter a valid 10-digit Indian mobile number.";
+    showError("loginError", "Please enter a valid 10-digit Indian mobile number.");
     return;
   }
 
   document.getElementById("otpSection").classList.remove("hidden");
-  message.className = "message info";
-  message.textContent = "Demo OTP is 123456. This is not real SMS verification.";
+  document.getElementById("sendOtpButton").disabled = true;
+  currentPhone = phone;
 }
 
 function verifyOTP() {
-  const phone = document.getElementById("phone").value.trim();
+  clearError("loginError");
+
   const otp = document.getElementById("otp").value.trim();
-  const message = document.getElementById("loginMessage");
 
   if (otp !== "123456") {
-    message.className = "message error";
-    message.textContent = "Incorrect OTP. Please enter 123456.";
+    showError("loginError", "Incorrect OTP. Please enter 123456.");
     return;
   }
 
-  currentPhone = phone;
-  localStorage.setItem("fitzone_phone", phone);
+  localStorage.setItem("fitzone_phone", currentPhone);
   showDashboard();
-}
-
-function showDashboard() {
-  document.getElementById("loginSection").classList.add("hidden");
-  document.getElementById("dashboard").classList.remove("hidden");
-  loadDashboard();
-  showBookings();
 }
 
 function logout() {
   localStorage.removeItem("fitzone_phone");
   currentPhone = "";
   sessionBookings = [];
-  selectedTrainer = null;
 
   document.getElementById("dashboard").classList.add("hidden");
-  document.getElementById("loginSection").classList.remove("hidden");
+  document.getElementById("loginPage").classList.remove("hidden");
+  document.getElementById("logoutButton").classList.add("hidden");
   document.getElementById("otpSection").classList.add("hidden");
+  document.getElementById("sendOtpButton").disabled = false;
+  document.getElementById("phone").value = "";
   document.getElementById("otp").value = "";
+  document.getElementById("trainerSection").classList.add("hidden");
+
+  renderBookings();
 }
 
-function safeText(value) {
-  return String(value ?? "").replace(/[&<>"']/g, character => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[character]);
+/* DASHBOARD */
+
+async function showDashboard() {
+  document.getElementById("loginPage").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  document.getElementById("logoutButton").classList.remove("hidden");
+
+  await loadDashboardData();
 }
 
-async function loadDashboard() {
-  const errorBox = document.getElementById("dashboardError");
-  const programList = document.getElementById("programList");
-
-  errorBox.classList.add("hidden");
-
-  if (!db) {
-    errorBox.textContent = "Unable to connect to Supabase.";
-    errorBox.classList.remove("hidden");
-    return;
-  }
+async function loadDashboardData() {
+  clearError("dashboardError");
 
   try {
-    const programResult = await db
-      .from("programs")
-      .select("id,name,description")
-      .order("name");
+    const [programResult, trainerResult] = await Promise.all([
+      db.from("programs").select("*").order("name"),
+      db.from("trainers").select("*").order("name")
+    ]);
 
     if (programResult.error) throw programResult.error;
-
-    const trainerResult = await db
-      .from("trainers")
-      .select("id,name,program_id,experience,hourly_price")
-      .order("name");
-
     if (trainerResult.error) throw trainerResult.error;
 
     programs = programResult.data || [];
@@ -254,69 +439,102 @@ async function loadDashboard() {
 
     renderPrograms();
 
-  } catch(error) {
-    console.error("Dashboard error:", error);
-    errorBox.textContent = "Could not load dashboard: " + error.message;
-    errorBox.classList.remove("hidden");
-    programList.innerHTML = "<p>Unable to load programs.</p>";
+  } catch (error) {
+    console.error("Dashboard loading error:", error);
+    showError(
+      "dashboardError",
+      "Unable to load programs or trainers. Please refresh and try again."
+    );
   }
 }
+
+/* PROGRAMS */
 
 function renderPrograms() {
   const list = document.getElementById("programList");
 
-  document.getElementById("trainerSection").classList.add("hidden");
-
   if (!programs.length) {
-    list.innerHTML = "<p>No fitness programs found.</p>";
+    list.innerHTML = "<p>No fitness programs available.</p>";
     return;
   }
 
   list.innerHTML = programs.map(program => `
-    <div class="program" onclick="selectProgram('${safeText(program.id)}', this)">
-      <div class="emoji">${programEmojis[program.id] || "🏅"}</div>
+    <div class="program"
+      onclick="selectProgram('${safeText(program.id)}')">
+
+      <div class="emoji">
+        ${programEmojis[program.id] || "🏅"}
+      </div>
+
       <h3>${safeText(program.name)}</h3>
-      <p class="muted">${safeText(program.description)}</p>
+
+      <p class="muted">
+        ${safeText(program.description)}
+      </p>
+
     </div>
   `).join("");
 }
 
-function selectProgram(programId, element) {
-  document.querySelectorAll(".program").forEach(card => {
-    card.classList.remove("selected");
-  });
+/* SELECT PROGRAM AND SHOW ITS TRAINERS */
 
-  element.classList.add("selected");
-
+function selectProgram(programId) {
   const program = programs.find(item => item.id === programId);
+
+  if (!program) return;
 
   const matchingTrainers = trainers.filter(
     trainer => trainer.program_id === programId
   );
 
-  const section = document.getElementById("trainerSection");
-  const list = document.getElementById("trainerList");
-
-  section.classList.remove("hidden");
-
   document.getElementById("trainerHeading").textContent =
-    (program ? program.name : "Program") + " Trainers";
+    program.name + " Trainers";
+
+  const trainerList = document.getElementById("trainerList");
 
   if (!matchingTrainers.length) {
-    list.innerHTML = "<p>No trainers available for this program yet.</p>";
+    trainerList.innerHTML =
+      "<p>No trainers available for this program.</p>";
   } else {
-    list.innerHTML = matchingTrainers.map(trainer => `
+    trainerList.innerHTML = matchingTrainers.map(trainer => `
       <div class="trainer">
+
         <h3>${safeText(trainer.name)}</h3>
-        <p class="muted">Experience: ${safeText(trainer.experience)}</p>
-        <p class="price">₹${Number(trainer.hourly_price).toLocaleString("en-IN")} / hour</p>
-        <button onclick="openBooking(${Number(trainer.id)})">Book Trainer</button>
+
+        <p class="muted">
+          Experience: ${safeText(trainer.experience)}
+        </p>
+
+        <p class="price">
+          ₹${Number(trainer.hourly_price).toFixed(2)} / hour
+        </p>
+
+        <button onclick="openBooking(${Number(trainer.id)})">
+          Book Trainer
+        </button>
+
       </div>
     `).join("");
   }
 
-  section.scrollIntoView({behavior:"smooth",block:"start"});
+  document.getElementById("trainerSection").classList.remove("hidden");
+
+  document.getElementById("trainerSection").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
 }
+
+function backToPrograms() {
+  document.getElementById("trainerSection").classList.add("hidden");
+
+  document.getElementById("programList").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+/* BOOKING */
 
 function openBooking(trainerId) {
   selectedTrainer = trainers.find(
@@ -325,86 +543,95 @@ function openBooking(trainerId) {
 
   if (!selectedTrainer) return;
 
-  document.getElementById("bookingTrainer").textContent =
-    "Trainer: " + selectedTrainer.name;
+  document.getElementById("selectedTrainerInfo").innerHTML = `
+    <p><strong>${safeText(selectedTrainer.name)}</strong></p>
+    <p class="price">
+      ₹${Number(selectedTrainer.hourly_price).toFixed(2)} / hour
+    </p>
+  `;
 
-  document.getElementById("bookingPrice").textContent =
-    "₹" + Number(selectedTrainer.hourly_price).toLocaleString("en-IN") + " / hour";
+  const today = new Date();
+  const localDate = new Date(
+    today.getTime() - today.getTimezoneOffset() * 60000
+  ).toISOString().split("T")[0];
 
-  document.getElementById("bookingDate").min =
-    new Date().toLocaleDateString("en-CA");
+  document.getElementById("bookingDate").min = localDate;
+  document.getElementById("bookingDate").value = localDate;
+  document.getElementById("bookingTime").value = "";
 
-  document.getElementById("bookingMessage").textContent = "";
+  clearError("bookingError");
+
   document.getElementById("bookingModal").classList.remove("hidden");
 }
 
 function closeBooking() {
   document.getElementById("bookingModal").classList.add("hidden");
+  selectedTrainer = null;
 }
 
 async function confirmBooking() {
+  clearError("bookingError");
+
+  if (!selectedTrainer) {
+    showError("bookingError", "Please select a trainer.");
+    return;
+  }
+
   const date = document.getElementById("bookingDate").value;
   const time = document.getElementById("bookingTime").value;
-  const message = document.getElementById("bookingMessage");
-  const button = document.getElementById("confirmBookingButton");
 
   if (!date || !time) {
-    message.className = "message error";
-    message.textContent = "Please select both date and time.";
+    showError("bookingError", "Please select both date and time.");
     return;
   }
 
-  if (date < new Date().toLocaleDateString("en-CA")) {
-    message.className = "message error";
-    message.textContent = "Please select today or a future date.";
+  const today = new Date();
+  const localToday = new Date(
+    today.getTime() - today.getTimezoneOffset() * 60000
+  ).toISOString().split("T")[0];
+
+  if (date < localToday) {
+    showError("bookingError", "Please select today or a future date.");
     return;
   }
 
-  if (!selectedTrainer || !currentPhone || !db) {
-    message.className = "message error";
-    message.textContent = "Please log in and try again.";
-    return;
-  }
-
+  const button = document.getElementById("confirmBookingButton");
   button.disabled = true;
   button.textContent = "Saving...";
 
   try {
-    const {data,error} = await db
+    const booking = {
+      user_phone: currentPhone,
+      trainer_id: selectedTrainer.id,
+      booking_date: date,
+      booking_time: time,
+      price: selectedTrainer.hourly_price,
+      status: "pending"
+    };
+
+    const { error } = await db
       .from("bookings")
-      .insert([{
-        user_phone:currentPhone,
-        trainer_id:selectedTrainer.id,
-        booking_date:date,
-        booking_time:time,
-        price:selectedTrainer.hourly_price,
-        status:"pending"
-      }])
-      .select("id,trainer_id,booking_date,booking_time,price,status")
-      .single();
+      .insert([booking]);
 
     if (error) throw error;
 
-    sessionBookings.push({
-      id:data.id,
-      trainerName:selectedTrainer.name,
-      date:data.booking_date,
-      time:data.booking_time,
-      price:data.price,
-      status:data.status
+    sessionBookings.unshift({
+      ...booking,
+      trainer_name: selectedTrainer.name
     });
 
-    message.className = "message success";
-    message.textContent = "Your booking has been saved successfully!";
+    renderBookings();
+    closeBooking();
 
-    showBookings();
+    alert("Your booking has been saved successfully!");
 
-    setTimeout(closeBooking,1500);
+  } catch (error) {
+    console.error("Booking error:", error);
 
-  } catch(error) {
-    console.error("Booking error:",error);
-    message.className = "message error";
-    message.textContent = "Booking failed: " + error.message;
+    showError(
+      "bookingError",
+      "Unable to save booking. Please try again."
+    );
 
   } finally {
     button.disabled = false;
@@ -412,34 +639,52 @@ async function confirmBooking() {
   }
 }
 
-function showBookings() {
-  const list = document.getElementById("myBookings");
+/* DISPLAY CURRENT SESSION BOOKINGS */
+
+function renderBookings() {
+  const list = document.getElementById("bookingList");
 
   if (!sessionBookings.length) {
-    list.innerHTML = '<p class="muted">No bookings in this session yet.</p>';
+    list.innerHTML =
+      '<p class="muted">No bookings in this session yet.</p>';
     return;
   }
 
   list.innerHTML = sessionBookings.map(booking => `
-    <div class="trainer">
-      <h3>${safeText(booking.trainerName)}</h3>
-      <p class="muted">${safeText(booking.date)} at ${safeText(booking.time)}</p>
-      <p class="price">₹${Number(booking.price).toLocaleString("en-IN")}</p>
-      <p class="muted">Status: ${safeText(booking.status)}</p>
-      <p class="muted">Booking ID: ${safeText(booking.id)}</p>
+    <div class="trainer" style="margin-bottom:12px">
+
+      <h3>${safeText(booking.trainer_name)}</h3>
+
+      <p class="muted">
+        Date: ${safeText(booking.booking_date)}
+      </p>
+
+      <p class="muted">
+        Time: ${safeText(booking.booking_time)}
+      </p>
+
+      <p class="price">
+        ₹${Number(booking.price).toFixed(2)}
+      </p>
+
+      <p class="muted">
+        Status: ${safeText(booking.status)}
+      </p>
+
     </div>
   `).join("");
 }
 
-window.addEventListener("load",() => {
-  const savedPhone = localStorage.getItem("fitzone_phone");
+/* INITIAL PAGE LOAD */
 
-  if (savedPhone && /^[6-9]\d{9}$/.test(savedPhone)) {
-    currentPhone = savedPhone;
+document.addEventListener("DOMContentLoaded", () => {
+  renderBookings();
+
+  if (currentPhone) {
     showDashboard();
   }
 });
-
 </script>
+
 </body>
 </html>
