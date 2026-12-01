@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>FitZone - Your Fitness Journey</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+ font-family:Arial,sans-serif;
+ background:#f4f6fa;
+ color:#172033;
+}
+
+header{
+ background:#101827;
+ color:white;
+ padding:20px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:15px;
+}
+
+.logo{
+ font-size:26px;
+ font-weight:bold;
+ color:#35e0a1;
+}
+
+header button{
+ background:#35e0a1;
+ border:none;
+ padding:10px 18px;
+ border-radius:8px;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+.container{
+ max-width:1100px;
+ margin:auto;
+ padding:22px;
+}
+
+.hero{
+ background:linear-gradient(120deg,#101827,#214c4c);
+ color:white;
+ padding:35px 25px;
+ border-radius:18px;
+ margin-bottom:25px;
+}
+
+.hero h1{
+ font-size:32px;
+ margin-bottom:12px;
+}
+
+.hero p{
+ color:#d3e5e1;
+ line-height:1.6;
+}
+
+.section-title{
+ margin:28px 0 16px;
+ font-size:23px;
+}
+
+.categories{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+ gap:14px;
+}
+
+.category{
+ background:white;
+ padding:22px 10px;
+ text-align:center;
+ border-radius:14px;
+ cursor:pointer;
+ border:2px solid transparent;
+ transition:.2s;
+}
+
+.category:hover,.category.active{
+ border-color:#35c994;
+ transform:translateY(-3px);
+}
+
+.category .emoji{
+ font-size:35px;
+ display:block;
+ margin-bottom:10px;
+}
+
+.category h3{
+ font-size:14px;
+}
+
+.trainers{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+ gap:18px;
+}
+
+.trainer{
+ background:white;
+ border-radius:15px;
+ overflow:hidden;
+ box-shadow:0 3px 12px #0000000b;
+}
+
+.trainer-top{
+ background:linear-gradient(135deg,#d9f7eb,#b5e8d6);
+ height:125px;
+ display:grid;
+ place-items:center;
+ font-size:60px;
+}
+
+.trainer-info{
+ padding:17px;
+}
+
+.trainer-info h3{
+ margin-bottom:7px;
+}
+
+.trainer-info p{
+ color:#697386;
+ font-size:14px;
+ margin:7px 0;
+}
+
+.price{
+ font-size:21px;
+ font-weight:bold;
+ color:#079b70;
+ margin:13px 0;
+}
+
+.price small{
+ font-size:12px;
+ color:#697386;
+}
+
+.book-btn{
+ background:#101827;
+ color:white;
+ border:none;
+ width:100%;
+ padding:12px;
+ border-radius:8px;
+ cursor:pointer;
+ font-weight:bold;
+}
+
+.book-btn:hover{
+ background:#079b70;
+}
+
+.panel{
+ background:white;
+ padding:20px;
+ border-radius:14px;
+ margin-top:25px;
+}
+
+.booking-item{
+ padding:13px 0;
+ border-bottom:1px solid #eee;
+}
+
+.booking-item:last-child{
+ border:none;
+}
+
+.empty{
+ color:#697386;
+ padding:15px 0;
+}
+
+.modal{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:#0009;
+ z-index:10;
+ justify-content:center;
+ align-items:center;
+ padding:15px;
+}
+
+.modal-box{
+ background:white;
+ padding:25px;
+ border-radius:16px;
+ width:100%;
+ max-width:400px;
+}
+
+.modal-box h2{
+ margin-bottom:15px;
+}
+
+.modal-box input,.modal-box select{
+ width:100%;
+ padding:13px;
+ margin:8px 0;
+ border:1px solid #ddd;
+ border-radius:8px;
+ font-size:15px;
+}
+
+.modal-box button{
+ width:100%;
+ padding:13px;
+ margin-top:10px;
+ border:none;
+ border-radius:8px;
+ background:#079b70;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+.modal-box .close{
+ background:#e8edf3;
+ color:#172033;
+}
+
+footer{
+ background:#101827;
+ color:#aab6c8;
+ text-align:center;
+ padding:25px;
+ margin-top:35px;
+ line-height:1.8;
+}
+
+@media(max-width:600px){
+ .hero h1{font-size:25px}
+ .container{padding:15px}
+ header{padding:16px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">💚 FitZone</div>
+ <button onclick="showBookings()">My Bookings</button>
+</header>
+
+<main class="container">
+
+<section class="hero">
+ <h1>Transform Your Fitness Journey 💪</h1>
+ <p>
+ Find expert trainers, explore fitness programs and book
+ your favourite workout sessions.
+ Your fitness journey starts here!
+ </p>
+</section>
+
+<h2 class="section-title">Explore Fitness Programs</h2>
+
+<section class="categories">
+
+ <div class="category active"
+ onclick="filterTrainers('All',this)">
+  <span class="emoji">🏋️</span>
+  <h3>All Programs</h3>
+ </div>
+
+ <div class="category"
+ onclick="filterTrainers('Strength',this)">
+  <span class="emoji">💪</span>
+  <h3>Strength</h3>
+ </div>
+
+ <div class="category"
+ onclick="filterTrainers('Yoga',this)">
+  <span class="emoji">🧘</span>
+  <h3>Yoga</h3>
+ </div>
+
+ <div class="category"
+ onclick="filterTrainers('Zumba',this)">
+  <span class="emoji">💃</span>
+  <h3>Zumba</h3>
+ </div>
+
+ <div class="category"
+ onclick="filterTrainers('Personal',this)">
+  <span class="emoji">🏃</span>
+  <h3>Personal Training</h3>
+ </div>
+
+ <div class="category"
+ onclick="filterTrainers('Cardio',this)">
+  <span class="emoji">❤️</span>
+  <h3>Cardio</h3>
+ </div>
+
+ <div class="category"
+ onclick="filterTrainers('Weight Gain',this)">
+  <span class="emoji">📈</span>
+  <h3>Weight Gain</h3>
+ </div>
+
+ <div class="category"
+ onclick="filterTrainers('Weight Loss',this)">
+  <span class="emoji">🔥</span>
+  <h3>Weight Loss</h3>
+ </div>
+
+</section>
+
+<h2 class="section-title" id="trainerHeading">
+ Available Trainers
+</h2>
+
+<section class="trainers" id="trainerList"></section>
+
+<section class="panel" id="bookingPanel">
+ <h2>📅 My Bookings</h2>
+ <div id="bookingList" class="empty">
+  No bookings yet.
+ </div>
+</section>
+
+</main>
+
+<footer>
+ <h2>💚 FitZone</h2>
+ Your Fitness. Your Goals. Your Journey.
+ <p>© 2026 FitZone. All rights reserved.</p>
+</footer>
+
+<div class="modal" id="bookingModal">
+
+ <div class="modal-box">
+
+  <h2>Book Your Session</h2>
+
+  <p id="selectedTrainer"></p>
+
+  <input id="customerName"
+  placeholder="Your full name">
+
+  <input id="customerPhone"
+  type="tel"
+  placeholder="Mobile number"
+  maxlength="10">
+
+  <input id="bookingDate" type="date">
+
+  <select id="bookingTime">
+   <option value="">Select time</option>
+   <option>6:00 AM</option>
+   <option>7:00 AM</option>
+   <option>8:00 AM</option>
+   <option>9:00 AM</option>
+   <option>5:00 PM</option>
+   <option>6:00 PM</option>
+   <option>7:00 PM</option>
+  </select>
+
+  <button onclick="confirmBooking()">
+   Confirm Booking
+  </button>
+
+  <button class="close" onclick="closeModal()">
+   Cancel
+  </button>
+
+ </div>
+</div>
+
+<script>
+
+const trainers = [
+
+ {
+  name:"Rahul Sharma",
+  category:"Strength",
+  experience:"5 years experience",
+  price:600,
+  rating:"⭐ 4.9",
+  emoji:"🏋️"
+ },
+
+ {
+  name:"Priya Nair",
+  category:"Yoga",
+  experience:"6 years experience",
+  price:500,
+  rating:"⭐ 4.8",
+  emoji:"🧘"
+ },
+
+ {
+  name:"Sneha Reddy",
+  category:"Zumba",
+  experience:"4 years experience",
+  price:400,
+  rating:"⭐ 4.9",
+  emoji:"💃"
+ },
+
+ {
+  name:"Arjun Kumar",
+  category:"Personal",
+  experience:"7 years experience",
+  price:800,
+  rating:"⭐ 5.0",
+  emoji:"💪"
+ },
+
+ {
+  name:"Kiran Patel",
+  category:"Cardio",
+  experience:"5 years experience",
+  price:450,
+  rating:"⭐ 4.7",
+  emoji:"🏃"
+ },
+
+ {
+  name:"Meera Iyer",
+  category:"Yoga",
+  experience:"8 years experience",
+  price:700,
+  rating:"⭐ 4.9",
+  emoji:"🧘"
+ },
+
+ {
+  name:"Vikram Fitness",
+  category:"Weight Gain",
+  experience:"6 years experience",
+  price:700,
+  rating:"⭐ 4.9",
+  emoji:"💪"
+ },
+
+ {
+  name:"Ananya Fitness",
+  category:"Weight Loss",
+  experience:"5 years experience",
+  price:600,
+  rating:"⭐ 4.9",
+  emoji:"🔥"
+ },
+
+ {
+  name:"Rohit Verma",
+  category:"Weight Gain",
+  experience:"4 years experience",
+  price:550,
+  rating:"⭐ 4.8",
+  emoji:"🏋️"
+ },
+
+ {
+  name:"Kavya Rao",
+  category:"Weight Loss",
+  experience:"7 years experience",
+  price:750,
+  rating:"⭐ 5.0",
+  emoji:"🏃"
+ }
+
+];
+
+let selected = null;
+
+function displayTrainers(category="All") {
+
+ const list = document.getElementById("trainerList");
+
+ const filtered = category === "All"
+  ? trainers
+  : trainers.filter(t => t.category === category);
+
+ list.innerHTML = filtered.map(t => {
+
+  const index = trainers.indexOf(t);
+
+  return `
+   <article class="trainer">
+
+    <div class="trainer-top">
+     ${t.emoji}
+    </div>
+
+    <div class="trainer-info">
+
+     <h3>${t.name}</h3>
+
+     <p>${t.category}</p>
+
+     <p>${t.experience}</p>
+
+     <p>${t.rating}</p>
+
+     <div class="price">
+      ₹${t.price}
+      <small>/ hour</small>
+     </div>
+
+     <button class="book-btn"
+      onclick="openBooking(${index})">
+      Book Trainer
+     </button>
+
+    </div>
+   </article>
+  `;
+
+ }).join("");
+
+}
+
+function filterTrainers(category,element) {
+
+ document.querySelectorAll(".category")
+ .forEach(c => c.classList.remove("active"));
+
+ element.classList.add("active");
+
+ document.getElementById("trainerHeading").textContent =
+  category === "All"
+  ? "Available Trainers"
+  : category + " Trainers";
+
+ displayTrainers(category);
+
+}
+
+function openBooking(index) {
+
+ selected = trainers[index];
+
+ document.getElementById("selectedTrainer").textContent =
+  selected.name + " | ₹" + selected.price + " per hour";
+
+ document.getElementById("bookingModal").style.display = "flex";
+
+ document.getElementById("bookingDate").min =
+  new Date().toLocaleDateString("en-CA");
+
+}
+
+function closeModal() {
+
+ document.getElementById("bookingModal").style.display = "none";
+
+}
+
+function confirmBooking() {
+
+ const name = document.getElementById("customerName").value.trim();
+
+ const phone = document.getElementById("customerPhone").value.trim();
+
+ const date = document.getElementById("bookingDate").value;
+
+ const time = document.getElementById("bookingTime").value;
+
+ if(!name || !phone || !date || !time) {
+  alert("Please fill in all details.");
+  return;
+ }
+
+ if(!/^[6-9]\d{9}$/.test(phone)) {
+  alert("Please enter a valid 10-digit Indian mobile number.");
+  return;
+ }
+
+ if(date < new Date().toLocaleDateString("en-CA")) {
+  alert("Please select a future date.");
+  return;
+ }
+
+ const bookings = JSON.parse(
+  localStorage.getItem("fitzoneBookings") || "[]"
+ );
+
+ bookings.push({
+  name,
+  phone,
+  trainer:selected.name,
+  category:selected.category,
+  date,
+  time,
+  price:selected.price
+ });
+
+ localStorage.setItem(
+  "fitzoneBookings",
+  JSON.stringify(bookings)
+ );
+
+ alert("Your demo booking has been saved!");
+
+ closeModal();
+
+ updateBookings();
+
+ document.getElementById("customerName").value = "";
+ document.getElementById("customerPhone").value = "";
+ document.getElementById("bookingDate").value = "";
+ document.getElementById("bookingTime").value = "";
+
+}
+
+function updateBookings() {
+
+ const bookings = JSON.parse(
+  localStorage.getItem("fitzoneBookings") || "[]"
+ );
+
+ const list = document.getElementById("bookingList");
+
+ if(!bookings.length) {
+
+  list.innerHTML =
+   '<p class="empty">No bookings yet. Book your first session!</p>';
+
+  return;
+
+ }
+
+ list.innerHTML = bookings.map(b => `
+
+  <div class="booking-item">
+
+   <strong>${b.trainer}</strong>
+
+   <p>${b.category} | ${b.date} | ${b.time}</p>
+
+   <p>Customer: ${b.name}</p>
+
+   <strong>₹${b.price} / hour</strong>
+
+  </div>
+
+ `).join("");
+
+}
+
+function showBookings() {
+
+ document.getElementById("bookingPanel")
+ .scrollIntoView({behavior:"smooth"});
+
+}
+
+displayTrainers();
+updateBookings();
+
+</script>
+
+</body>
+</html>
