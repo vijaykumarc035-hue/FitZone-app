@@ -4,142 +4,99 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FITZONE - Fitness Booking</title>
+<title>FitZone</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#222}
-header{background:#173d70;color:white;padding:17px 20px;display:flex;justify-content:space-between;align-items:center}
+header{background:#173d70;color:white;padding:18px 20px;display:flex;justify-content:space-between;align-items:center}
 header h1{margin:0;font-size:25px}
 .container{max-width:1050px;margin:auto;padding:22px}
-.card{background:white;padding:22px;margin-bottom:20px;border-radius:12px;box-shadow:0 3px 12px #0000000c}
+.card{background:white;padding:22px;margin-bottom:20px;border-radius:12px;box-shadow:0 3px 12px rgba(0,0,0,.06)}
 h2{margin-top:0;color:#244b85;font-size:21px}
-input,select{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #d4dce8;border-radius:7px;font-size:15px}
-button{background:#2463a8;color:white;border:0;padding:12px 18px;border-radius:7px;font-size:15px;cursor:pointer}
+input{width:100%;padding:12px;margin:8px 0 14px;border:1px solid #d4dce8;border-radius:7px;font-size:15px}
+button{background:#2463a8;color:white;border:none;padding:12px 18px;border-radius:7px;font-size:15px;cursor:pointer}
+button:hover{background:#174b85}
 button:disabled{opacity:.6;cursor:not-allowed}
-button:hover{filter:brightness(.92)}
-.google{background:white;color:#333;border:1px solid #ccc;width:100%;margin-top:10px}
-.facebook{background:#1877f2;width:100%;margin-top:10px}
 .secondary{background:#66788e}
 .hidden{display:none!important}
 .muted{color:#68778a;font-size:14px;line-height:1.5}
 .message{padding:12px;border-radius:7px;margin:12px 0}
 .error{background:#ffe9e9;color:#a52323}
-.success{background:#e7f7ed;color:#176b39}
-.program-grid,.trainer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
-.program,.trainer{background:white;border:1px solid #e0e7f0;border-radius:11px;padding:18px}
-.program{cursor:pointer}
-.program:hover{border-color:#2463a8;transform:translateY(-2px)}
-.program h3,.trainer h3{color:#244b85;margin:10px 0}
+.program-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.program{background:white;border:1px solid #e0e7f0;border-radius:12px;padding:20px;cursor:pointer;transition:.2s}
+.program:hover{border-color:#2463a8;transform:translateY(-3px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.program h3{color:#244b85;margin:10px 0}
 .emoji{font-size:34px}
+.trainer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.trainer{background:white;border:1px solid #e0e7f0;padding:18px;border-radius:10px}
+.trainer h3{margin-top:0;color:#244b85}
 .price{color:#14834c;font-weight:bold;font-size:17px}
 .page-header{display:flex;align-items:center;gap:14px;margin-bottom:20px;flex-wrap:wrap}
 .page-header h2{margin:0}
-.back-button{background:#66788e}
-.modal{position:fixed;inset:0;background:#0009;display:flex;justify-content:center;align-items:center;padding:15px;z-index:10}
-.modal-content{background:white;width:100%;max-width:440px;padding:24px;border-radius:12px;max-height:90vh;overflow:auto}
+.back-button{background:#66788e;padding:10px 15px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:center;padding:15px;z-index:10}
+.modal-content{background:white;width:100%;max-width:430px;padding:24px;border-radius:12px;max-height:90vh;overflow-y:auto}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
-hr{border:0;border-top:1px solid #e5e9ef;margin:20px 0}
 footer{text-align:center;padding:22px;color:#68778a}
-.equipment-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
-.equipment-tab{background:#e8eef7;color:#244b85}
-.equipment-tab.active{background:#173d70;color:white}
-.equipment-card{border:1px solid #e0e7f0;border-radius:10px;padding:18px}
-.equipment-list{line-height:1.9}
-@media(max-width:600px){.container{padding:13px}header h1{font-size:21px}}
+@media(max-width:600px){.container{padding:14px}header h1{font-size:21px}}
+.equipment-section{margin-top:20px}
+.equipment-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.equipment-tab{background:#e8eef7;color:#244b85;border:1px solid #d4deec}
+.equipment-tab.active{background:#173d70;color:#fff;border-color:#173d70}
+.equipment-card{background:#fff;border:1px solid #e0e7f0;border-radius:12px;padding:20px}
+.equipment-card h3{color:#244b85;margin:0 0 8px}
+.equipment-list{padding-left:20px;line-height:1.9;color:#435268}
+.equipment-price{font-size:20px;font-weight:bold;color:#14834c;margin:14px 0}
+.equipment-note{font-size:13px;color:#68778a;line-height:1.5}
 </style>
 </head>
 
 <body>
-
 <header>
-  <h1>💪 FITZONE</h1>
+  <h1>💪 FitZone</h1>
   <button id="logoutButton" class="secondary hidden" onclick="logout()">Logout</button>
 </header>
 
-<!-- LOGIN -->
 <div id="loginPage" class="container">
   <div class="card">
-    <h2>Welcome to FITZONE</h2>
-    <p class="muted">Sign in to discover trainers and book your fitness sessions.</p>
-
-    <label for="phone">Mobile number</label>
-    <div style="display:flex;gap:8px;align-items:center">
-      <div style="padding:13px;background:#edf1f7;border-radius:7px">+91</div>
-      <input id="phone" type="tel" maxlength="10" inputmode="numeric"
-        placeholder="Enter 10-digit mobile number" autocomplete="tel-national">
-    </div>
-
-    <button id="sendOtpButton" onclick="sendOTP()" style="width:100%">Send OTP</button>
-
-    <div id="otpSection" class="hidden">
-      <label for="otp">Enter OTP</label>
-      <input id="otp" type="text" inputmode="numeric" maxlength="6"
-        placeholder="Enter 6-digit OTP" autocomplete="one-time-code">
-      <button id="verifyOtpButton" onclick="verifyOTP()" style="width:100%">
-        Verify OTP & Login
-      </button>
-      <p class="muted">Development OTP: <strong>123456</strong></p>
-      <button class="secondary" onclick="sendOTP()" style="width:100%;margin-top:8px">
-        Change Phone Number
-      </button>
-    </div>
-
-    <div id="loginMessage" class="hidden message"></div>
-
-    <hr>
-    <p class="muted" style="text-align:center">Or continue with</p>
-
-    <button class="google" onclick="socialLogin('Google')">
-      Continue with Google
-    </button>
-    <button class="facebook" onclick="socialLogin('Facebook')">
-      Continue with Facebook
-    </button>
-
-    <p class="muted">By continuing, you agree to FITZONE's terms and privacy policy.</p>
-    <p class="muted">Development login only. Real OTP and social login will be configured before launch.</p>
+    <h2>Welcome to FitZone</h2>
+    <p class="muted">Sign in securely to book your fitness sessions.</p>
+    <label for="email">Email address</label>
+    <input id="email" type="email" autocomplete="username" placeholder="Enter your email">
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password">
+    <button id="loginButton" onclick="login()">Sign in</button>
+    <div id="loginError" class="message error hidden"></div>
+    <p class="muted">Use the email and password registered with your FITZONE account.</p>
   </div>
 </div>
 
-<!-- PROFILE SETUP -->
-<div id="profilePage" class="container hidden">
-  <div class="card">
-    <h2>Complete your profile</h2>
-    <p class="muted">Enter your mobile number to continue.</p>
-    <input id="profilePhone" type="tel" maxlength="10" inputmode="numeric"
-      placeholder="Enter 10-digit mobile number">
-    <button onclick="savePhone()" style="width:100%">Save and Continue</button>
-    <div id="profileMessage" class="hidden message"></div>
-  </div>
-</div>
-
-<!-- DASHBOARD -->
 <div id="dashboardPage" class="container hidden">
   <div class="card">
-    <h2>Welcome to FITZONE!</h2>
-    <p class="muted">Choose a fitness program and find your trainer.</p>
-    <p id="customerIdentity" class="muted"></p>
+    <h2>Welcome to FitZone!</h2>
+    <p class="muted">Choose your fitness program and start your journey.</p>
   </div>
 
   <div class="card">
     <h2>Fitness Programs</h2>
     <div id="programList" class="program-grid"></div>
-    <div id="dashboardMessage" class="hidden message error"></div>
+    <div id="dashboardError" class="message error hidden"></div>
   </div>
 
   <div class="card">
     <h2>My Bookings</h2>
-    <div id="bookingList"><p class="muted">No bookings yet.</p></div>
+    <div id="bookingList">
+      <p class="muted">No bookings to display.</p>
+    </div>
   </div>
 </div>
 
-<!-- PROGRAM PAGE -->
 <div id="programPage" class="container hidden">
   <div class="page-header">
-    <button class="back-button" onclick="backToDashboard()">← Back</button>
-    <h2 id="programTitle"></h2>
+    <button class="back-button" onclick="backToPrograms()">← Back to Programs</button>
+    <h2 id="programPageTitle">Program</h2>
   </div>
 
   <div class="card">
@@ -148,28 +105,24 @@ footer{text-align:center;padding:22px;color:#68778a}
     <div id="trainerList" class="trainer-grid"></div>
   </div>
 
-  <div class="card">
+  <div class="card equipment-section">
     <h2>Recommended Equipment Kits</h2>
-    <p class="muted">Equipment suggestions for your training level.</p>
-    <div id="equipmentTabs" class="equipment-tabs"></div>
-    <div id="equipmentContent"></div>
+    <p class="muted">Choose a kit based on your current fitness level. Equipment recommendations change with the selected fitness program.</p>
+    <div id="equipmentTabs" class="equipment-tabs" role="tablist" aria-label="Equipment kit levels"></div>
+    <div id="equipmentKitContent" aria-live="polite"></div>
   </div>
 </div>
 
-<!-- BOOKING MODAL -->
 <div id="bookingModal" class="modal hidden">
   <div class="modal-content">
-    <h2>Book Your Session</h2>
+    <h2>Book Your Trainer</h2>
     <div id="selectedTrainerInfo"></div>
-
-    <label for="availabilitySlot">Available session</label>
-    <select id="availabilitySlot">
-      <option value="">Loading sessions...</option>
+    <label for="availabilitySlot">Select available session</label>
+    <select id="availabilitySlot" style="width:100%;padding:12px;margin:8px 0 14px;border:1px solid #d4dce8;border-radius:7px;font-size:15px">
+      <option value="">Loading available sessions...</option>
     </select>
-
-    <p class="muted">Booking duration: 60 minutes.</p>
-    <div id="bookingMessage" class="hidden message error"></div>
-
+    <p class="muted">Bookings are confirmed against the trainer's live availability. Session duration: 60 minutes.</p>
+    <div id="bookingError" class="message error hidden"></div>
     <div class="actions">
       <button id="confirmBookingButton" onclick="confirmBooking()">Confirm Booking</button>
       <button class="secondary" onclick="closeBooking()">Cancel</button>
@@ -177,222 +130,87 @@ footer{text-align:center;padding:22px;color:#68778a}
   </div>
 </div>
 
-<footer>© 2026 FITZONE. All rights reserved.</footer>
+<footer>© 2026 FitZone. All rights reserved.</footer>
 
 <script>
-/* =====================================================
-   SUPABASE CONFIGURATION
-===================================================== */
-
+/* SUPABASE CONFIGURATION */
 const SUPABASE_URL = "https://iwegnauxgklcxzbgxlgy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_e5D-ZoffihaefV1OYEUzlQ_FgEvLAIj";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-/* =====================================================
-   APP STATE
-===================================================== */
-
-let currentUser = null;
-let currentPhone = "";
+/* GLOBAL DATA */
 let programs = [];
 let trainers = [];
+let currentUser = null;
+let currentPhone = "";
 let selectedTrainer = null;
-let availableSlots = [];
-let bookings = [];
-let activeProgram = null;
-let equipmentLevel = "beginner";
+let selectedAvailability = [];
+let sessionBookings = [];
 
-const DUMMY_OTP = "123456";
-
-const emojis = {
-  strength:"🏋️",
-  yoga:"🧘",
-  zumba:"💃",
-  personal:"🤸",
-  cardio:"🏃",
-  weightgain:"🥗",
-  weightloss:"🔥"
+const programEmojis = {
+  strength:"🏋️", yoga:"🧘", zumba:"💃", personal:"🤸",
+  cardio:"🏃", weightgain:"🥗", weightloss:"🔥"
 };
 
-function $(id){
-  return document.getElementById(id);
+/* HELPERS */
+function safeText(value){
+  return String(value ?? "").replace(/[&<>"']/g,char=>({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
+  })[char]);
 }
 
-function show(id){
-  $(id).classList.remove("hidden");
+function showError(id,message){
+  const element=document.getElementById(id);
+  element.textContent=message;
+  element.classList.remove("hidden");
 }
 
-function hide(id){
-  $(id).classList.add("hidden");
-}
-
-function showMessage(id,text,type="error"){
-  $(id).textContent=text;
-  $(id).className="message "+type;
-}
-
-function clearMessage(id){
-  $(id).textContent="";
-  $(id).className="hidden message";
-}
-
-function escapeHTML(value){
-  return String(value ?? "").replace(/[&<>"']/g,c=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
-  })[c]);
-}
-
-function validIndianPhone(value){
-  return /^[6-9][0-9]{9}$/.test(value);
+function clearError(id){
+  const element=document.getElementById(id);
+  element.textContent="";
+  element.classList.add("hidden");
 }
 
 function formatIST(value){
-  return new Date(value).toLocaleString("en-IN",{
+  return new Date(value).toLocaleString("en-IN", {
     timeZone:"Asia/Kolkata",
-    day:"2-digit",
-    month:"short",
-    year:"numeric",
-    hour:"2-digit",
-    minute:"2-digit",
-    hour12:true
+    day:"2-digit",month:"short",year:"numeric",
+    hour:"2-digit",minute:"2-digit",hour12:true
   });
 }
 
-/* =====================================================
-   DUMMY PHONE OTP LOGIN
-===================================================== */
+/* AUTHENTICATION */
+async function login(){
+  clearError("loginError");
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
 
-function sendOTP(){
-  clearMessage("loginMessage");
-
-  const phone=$("phone").value.trim();
-
-  if(!validIndianPhone(phone)){
-    showMessage("loginMessage","Enter a valid 10-digit Indian mobile number.");
+  if(!email || !password){
+    showError("loginError","Enter your email address and password.");
     return;
   }
 
-  show("otpSection");
-  $("otp").value="";
-
-  showMessage(
-    "loginMessage",
-    "Demo OTP is ready. Enter 123456 to continue. No SMS has been sent.",
-    "success"
-  );
-}
-
-async function verifyOTP(){
-  clearMessage("loginMessage");
-
-  const phone=$("phone").value.trim();
-  const otp=$("otp").value.trim();
-
-  if(!validIndianPhone(phone)){
-    showMessage("loginMessage","Enter a valid 10-digit Indian mobile number.");
-    return;
-  }
-
-  if(otp!==DUMMY_OTP){
-    showMessage("loginMessage","Incorrect OTP. For testing, enter 123456.");
-    return;
-  }
-
-  const button=$("verifyOtpButton");
+  const button=document.getElementById("loginButton");
   button.disabled=true;
   button.textContent="Signing in...";
 
   try{
-    /*
-      Create an anonymous Supabase user.
-      This gives the customer an authenticated UID,
-      which is required by the secure booking RPC.
-    */
-
-    const {data,error}=await db.auth.signInAnonymously();
-
+    const {data,error}=await db.auth.signInWithPassword({email,password});
     if(error) throw error;
-
     currentUser=data.user;
-    currentPhone="+91"+phone;
-
-    await savePhoneToProfile(currentPhone);
-    await loadDashboard();
-
+    await showDashboard();
   }catch(error){
-    console.error("Login error:",error);
-
-    showMessage(
-      "loginMessage",
-      error.message || "Unable to sign in. Please try again."
-    );
+    console.error("Sign-in error:",error);
+    showError("loginError",error.message || "Unable to sign in. Check your email and password.");
   }finally{
     button.disabled=false;
-    button.textContent="Verify OTP & Login";
+    button.textContent="Sign in";
   }
 }
-
-/* =====================================================
-   GOOGLE AND FACEBOOK PLACEHOLDERS
-===================================================== */
-
-function socialLogin(provider){
-  alert(
-    provider+" login is coming soon.\n\n"+
-    "Currently FITZONE uses dummy phone OTP 123456.\n"+
-    "Google and Facebook authentication will be connected later."
-  );
-}
-
-/* =====================================================
-   SAVE CUSTOMER PHONE
-===================================================== */
-
-async function savePhoneToProfile(phone){
-  const {error}=await db.rpc("save_fitzone_profile_phone",{
-    p_phone:phone
-  });
-
-  if(error) throw error;
-}
-
-async function savePhone(){
-  clearMessage("profileMessage");
-
-  const number=$("profilePhone").value.trim();
-
-  if(!validIndianPhone(number)){
-    showMessage("profileMessage","Enter a valid 10-digit Indian mobile number.");
-    return;
-  }
-
-  if(!currentUser){
-    showMessage("profileMessage","Please log in again.");
-    return;
-  }
-
-  try{
-    currentPhone="+91"+number;
-    await savePhoneToProfile(currentPhone);
-    await loadDashboard();
-  }catch(error){
-    console.error(error);
-    showMessage("profileMessage",error.message || "Unable to save phone number.");
-  }
-}
-
-/* =====================================================
-   LOGOUT
-===================================================== */
 
 async function logout(){
   const {error}=await db.auth.signOut();
-
   if(error){
     alert("Unable to sign out: "+error.message);
     return;
@@ -400,58 +218,56 @@ async function logout(){
 
   currentUser=null;
   currentPhone="";
-  programs=[];
-  trainers=[];
-  bookings=[];
+  sessionBookings=[];
   selectedTrainer=null;
 
-  hide("dashboardPage");
-  hide("programPage");
-  hide("profilePage");
-  hide("logoutButton");
-
-  show("loginPage");
-  hide("otpSection");
-
-  $("phone").value="";
-  $("otp").value="";
-
-  clearMessage("loginMessage");
+  document.getElementById("dashboardPage").classList.add("hidden");
+  document.getElementById("programPage").classList.add("hidden");
+  document.getElementById("loginPage").classList.remove("hidden");
+  document.getElementById("logoutButton").classList.add("hidden");
+  document.getElementById("email").value="";
+  document.getElementById("password").value="";
+  renderBookings();
 }
 
-/* =====================================================
-   LOAD CUSTOMER DASHBOARD
-===================================================== */
+async function loadCustomerProfile(){
+  const {data,error}=await db.from("profiles")
+    .select("phone")
+    .eq("id",currentUser.id)
+    .maybeSingle();
 
-async function loadDashboard(){
-  hide("loginPage");
-  hide("profilePage");
-  hide("programPage");
+  if(error) throw error;
 
-  show("dashboardPage");
-  show("logoutButton");
+  if(!data || !data.phone){
+    throw new Error("Your customer profile or phone number is missing. Please contact FITZONE support.");
+  }
 
-  $("customerIdentity").textContent=currentPhone;
+  currentPhone=data.phone;
+}
+
+/* DASHBOARD */
+async function showDashboard(){
+  document.getElementById("loginPage").classList.add("hidden");
+  document.getElementById("programPage").classList.add("hidden");
+  document.getElementById("dashboardPage").classList.remove("hidden");
+  document.getElementById("logoutButton").classList.remove("hidden");
 
   try{
-    await Promise.all([
-      loadProgramsAndTrainers(),
-      loadBookings()
-    ]);
+    await loadCustomerProfile();
+    await loadDashboardData();
+    await loadCustomerBookings();
   }catch(error){
-    console.error(error);
-    showMessage(
-      "dashboardMessage",
-      error.message || "Unable to load dashboard."
-    );
+    console.error("Dashboard setup error:",error);
+    document.getElementById("dashboardPage").classList.add("hidden");
+    document.getElementById("loginPage").classList.remove("hidden");
+    document.getElementById("logoutButton").classList.add("hidden");
+    showError("loginError",error.message || "Unable to load your customer profile.");
   }
 }
 
-/* =====================================================
-   LOAD PROGRAMS AND TRAINERS
-===================================================== */
+async function loadDashboardData(){
+  clearError("dashboardError");
 
-async function loadProgramsAndTrainers(){
   const [programResult,trainerResult]=await Promise.all([
     db.from("programs").select("*").order("name"),
     db.from("trainers").select("*").order("name")
@@ -460,14 +276,14 @@ async function loadProgramsAndTrainers(){
   if(programResult.error) throw programResult.error;
   if(trainerResult.error) throw trainerResult.error;
 
-  programs=programResult.data || [];
-  trainers=trainerResult.data || [];
-
+  programs=programResult.data||[];
+  trainers=trainerResult.data||[];
   renderPrograms();
 }
 
+/* PROGRAM CARDS */
 function renderPrograms(){
-  const list=$("programList");
+  const list=document.getElementById("programList");
 
   if(!programs.length){
     list.innerHTML="<p>No fitness programs available.</p>";
@@ -475,167 +291,178 @@ function renderPrograms(){
   }
 
   list.innerHTML=programs.map(program=>`
-    <div class="program" onclick="openProgram('${escapeHTML(program.id)}')">
-      <div class="emoji">${emojis[program.id] || "🏅"}</div>
-      <h3>${escapeHTML(program.name)}</h3>
-      <p class="muted">${escapeHTML(program.description || "")}</p>
+    <div class="program" onclick="openProgram('${safeText(program.id)}')">
+      <div class="emoji">${programEmojis[program.id]||"🏅"}</div>
+      <h3>${safeText(program.name)}</h3>
+      <p class="muted">${safeText(program.description)}</p>
     </div>
   `).join("");
 }
 
-/* =====================================================
-   PROGRAM DETAILS AND TRAINERS
-===================================================== */
-
+/* PROGRAM DETAILS */
 function openProgram(programId){
-  const program=programs.find(p=>p.id===programId);
+  const program=programs.find(item=>item.id===programId);
   if(!program) return;
 
-  activeProgram=program;
+  document.getElementById("dashboardPage").classList.add("hidden");
+  document.getElementById("programPage").classList.remove("hidden");
+  document.getElementById("programPageTitle").textContent=program.name;
+  document.getElementById("programDescription").textContent=program.description||"";
 
-  hide("dashboardPage");
-  show("programPage");
-
-  $("programTitle").textContent=program.name;
-  $("programDescription").textContent=program.description || "";
-
-  renderTrainers(programId);
-
-  equipmentLevel="beginner";
-  renderEquipment(program);
-
-  window.scrollTo(0,0);
+  renderProgramTrainers(programId);
+  selectedEquipmentLevel="beginner";
+  renderEquipmentKits(program);
 }
 
-function renderTrainers(programId){
-  const matching=trainers.filter(t=>t.program_id===programId);
+function renderProgramTrainers(programId){
+  const matchingTrainers=trainers.filter(trainer=>trainer.program_id===programId);
+  const list=document.getElementById("trainerList");
 
-  $("trainerList").innerHTML=matching.length
-    ? matching.map(trainer=>`
-      <div class="trainer">
-        <h3>${escapeHTML(trainer.name)}</h3>
-        <p class="muted">Experience: ${escapeHTML(trainer.experience || "Not specified")}</p>
-        <p class="price">₹${Number(trainer.hourly_price).toFixed(2)} / hour</p>
-        <button onclick="openBooking(${Number(trainer.id)})">View Slots & Book</button>
-      </div>
-    `).join("")
-    : "<p>No trainers available for this program.</p>";
+  if(!matchingTrainers.length){
+    list.innerHTML="<p>No trainers available for this program.</p>";
+    return;
+  }
+
+  list.innerHTML=matchingTrainers.map(trainer=>`
+    <div class="trainer">
+      <h3>${safeText(trainer.name)}</h3>
+      <p class="muted">Experience: ${safeText(trainer.experience)}</p>
+      <p class="price">₹${Number(trainer.hourly_price).toFixed(2)} / hour</p>
+      <button onclick="openBooking(${Number(trainer.id)})">Book Trainer</button>
+    </div>
+  `).join("");
 }
 
-function backToDashboard(){
-  hide("programPage");
-  show("dashboardPage");
-  window.scrollTo(0,0);
-}
-
-/* =====================================================
-   EQUIPMENT KITS
-===================================================== */
-
-const equipment={
+/* EQUIPMENT KITS */
+const equipmentCatalog = {
   strength:{
-    beginner:{price:2499,items:["Exercise mat","Light resistance bands","2–5 kg dumbbells","Skipping rope"]},
-    intermediate:{price:6999,items:["Adjustable dumbbells","Kettlebell","Workout bench","Resistance bands"]},
-    pro:{price:18999,items:["Olympic barbell and plates","Squat rack","Heavy kettlebell","Lifting belt"]}
+    beginner:{price:2499,items:["Exercise mat","Light resistance band set","Pair of 2–5 kg dumbbells","Skipping rope","Reusable water bottle"]},
+    intermediate:{price:6999,items:["Adjustable dumbbell set","Medium/heavy resistance bands","Kettlebell (8–12 kg)","Workout bench","Foam roller"]},
+    pro:{price:18999,items:["Olympic barbell and weight plates","Adjustable squat/bench rack","Competition kettlebell","Heavy resistance bands","Lifting belt and wrist wraps"]}
   },
   yoga:{
-    beginner:{price:1499,items:["Yoga mat","Yoga blocks","Yoga strap","Towel"]},
-    intermediate:{price:3499,items:["Premium yoga mat","Cork blocks","Yoga bolster","Yoga wheel"]},
-    pro:{price:6999,items:["Professional yoga mat","Cork block pair","Yoga wheel","Meditation cushion"]}
+    beginner:{price:1499,items:["Non-slip yoga mat","Pair of yoga blocks","Yoga strap","Microfibre towel"]},
+    intermediate:{price:3499,items:["Premium non-slip yoga mat","Cork yoga blocks","Cotton yoga strap","Yoga bolster","Yoga wheel"]},
+    pro:{price:6999,items:["Professional grip yoga mat","Cork block pair","Yoga wheel","Premium bolster and meditation cushion","Yoga blanket"]}
   },
   zumba:{
-    beginner:{price:1999,items:["Dance shoes","Light hand weights","Sweat towel","Water bottle"]},
-    intermediate:{price:3999,items:["Studio dance shoes","Toning sticks","Resistance bands","Exercise mat"]},
-    pro:{price:7499,items:["Professional dance shoes","Toning sticks","Weighted hoops","Performance bands"]}
+    beginner:{price:1999,items:["Dance-fitness shoes","Light hand weights (0.5–1 kg)","Sweat towel","Insulated water bottle"]},
+    intermediate:{price:3999,items:["Studio dance shoes","Zumba toning sticks","Mini resistance loop bands","Quick-dry workout towel","Exercise mat"]},
+    pro:{price:7499,items:["Professional dance-training shoes","Toning stick set","Weighted fitness hoops","Performance resistance bands","Portable speaker"]}
+  },
+  calisthenics:{
+    beginner:{price:1799,items:["Doorway pull-up bar (check safe installation)","Push-up bars","Light resistance bands","Exercise mat"]},
+    intermediate:{price:4999,items:["Stable parallettes","Gymnastic rings with straps","Pull-up bar","Resistance band set","Ab wheel"]},
+    pro:{price:9999,items:["Heavy-duty gymnastic rings","Professional parallettes","Weighted dip belt","Advanced resistance bands","Wrist supports and chalk"]}
+  },
+  animal:{
+    beginner:{price:1699,items:["Non-slip exercise mat","Mini resistance bands","Foam roller","Mobility ball"]},
+    intermediate:{price:3499,items:["Thick movement mat","Long resistance band","Foam roller","Mobility balls","Yoga blocks"]},
+    pro:{price:5999,items:["Premium movement mat","Multi-resistance band set","Mobility roller and ball kit","Wrist supports","Agility markers"]}
+  },
+  pilates:{
+    beginner:{price:1999,items:["Pilates mat","Pilates ring","Light resistance band","Small Pilates ball"]},
+    intermediate:{price:4499,items:["Thick Pilates mat","Pilates ring","Long resistance band set","Medium Pilates ball","Foam roller"]},
+    pro:{price:8999,items:["Professional Pilates mat","Pilates ring and arc","Full resistance band set","Large stability ball","Premium foam roller"]}
   },
   cardio:{
     beginner:{price:1499,items:["Skipping rope","Exercise mat","Light resistance band","Water bottle"]},
-    intermediate:{price:3999,items:["Speed rope","Step platform","Resistance bands","Heart-rate monitor"]},
-    pro:{price:8999,items:["Professional speed rope","Plyometric box","Weighted vest","Heart-rate monitor"]}
-  },
-  weightgain:{
-    beginner:{price:2499,items:["Exercise mat","Light dumbbells","Resistance bands","Skipping rope"]},
-    intermediate:{price:6999,items:["Adjustable dumbbells","Kettlebell","Workout bench","Lifting gloves"]},
-    pro:{price:18999,items:["Olympic barbell and plates","Squat rack","Adjustable dumbbells","Lifting belt"]}
+    intermediate:{price:3999,items:["Speed skipping rope","Adjustable step platform","Medium resistance bands","Heart-rate monitor"]},
+    pro:{price:8999,items:["Professional speed rope","Plyometric step/box","Weighted vest","Heart-rate monitor","Agility ladder"]}
   },
   weightloss:{
-    beginner:{price:1999,items:["Training shoes","Skipping rope","Exercise mat","Light resistance bands"]},
-    intermediate:{price:4999,items:["Training shoes","Adjustable dumbbells","Kettlebell","Foam roller"]},
-    pro:{price:10999,items:["Performance shoes","Dumbbell set","Kettlebell set","Weighted vest"]}
+    beginner:{price:1999,items:["Walking/running shoes","Skipping rope","Exercise mat","Light resistance bands"]},
+    intermediate:{price:4999,items:["Training shoes","Adjustable dumbbells","Kettlebell (6–8 kg)","Resistance band set","Foam roller"]},
+    pro:{price:10999,items:["Performance training shoes","Adjustable dumbbell set","Kettlebell set","Weighted vest","Plyometric box"]}
   },
-  personal:{
-    beginner:{price:2499,items:["Exercise mat","Resistance bands","Light dumbbells","Skipping rope"]},
-    intermediate:{price:6999,items:["Adjustable dumbbells","Kettlebell","Workout bench","Foam roller"]},
-    pro:{price:18999,items:["Olympic barbell","Weight plates","Squat rack","Heavy dumbbells"]}
+  weightgain:{
+    beginner:{price:2499,items:["Exercise mat","Pair of light dumbbells","Resistance band set","Skipping rope"]},
+    intermediate:{price:6999,items:["Adjustable dumbbell set","Kettlebell (8–12 kg)","Workout bench","Resistance bands","Lifting gloves"]},
+    pro:{price:18999,items:["Olympic barbell and plates","Squat/bench rack","Adjustable dumbbells","Heavy kettlebell","Lifting belt"]}
   },
   general:{
-    beginner:{price:1799,items:["Exercise mat","Resistance bands","Skipping rope","Water bottle"]},
-    intermediate:{price:4499,items:["Adjustable dumbbells","Kettlebell","Resistance bands","Foam roller"]},
-    pro:{price:9999,items:["Heavy dumbbell set","Barbell and plates","Training bench","Heavy resistance bands"]}
+    beginner:{price:1799,items:["Exercise mat","Light resistance bands","Skipping rope","Water bottle"]},
+    intermediate:{price:4499,items:["Adjustable dumbbells","Kettlebell","Resistance band set","Foam roller"]},
+    pro:{price:9999,items:["Heavy dumbbell set","Barbell and plates","Training bench","Heavy resistance bands","Foam roller"]}
   }
 };
 
-function equipmentCategory(program){
-  const s=(program.id+" "+program.name).toLowerCase();
+const equipmentLevelLabels={beginner:"Beginner",intermediate:"Intermediate",pro:"Pro"};
+let selectedEquipmentLevel="beginner";
+let activeEquipmentProgram=null;
 
-  if(s.includes("yoga"))return "yoga";
-  if(s.includes("zumba"))return "zumba";
-  if(s.includes("cardio"))return "cardio";
-  if(s.includes("weightgain") || s.includes("weight gain"))return "weightgain";
-  if(s.includes("weightloss") || s.includes("weight loss"))return "weightloss";
-  if(s.includes("strength"))return "strength";
-  if(s.includes("personal"))return "personal";
-
+function getEquipmentCategory(program){
+  const value=`${program?.id??""} ${program?.name??""}`.toLowerCase().replace(/[^a-z0-9]+/g," ");
+  if(value.includes("yoga")) return "yoga";
+  if(value.includes("zumba")||value.includes("dance")) return "zumba";
+  if(value.includes("calisthenic")||value.includes("bodyweight")) return "calisthenics";
+  if(value.includes("animal")) return "animal";
+  if(value.includes("pilates")) return "pilates";
+  if(value.includes("cardio")||value.includes("run")) return "cardio";
+  if(value.includes("weight loss")||value.includes("weightloss")) return "weightloss";
+  if(value.includes("weight gain")||value.includes("weightgain")) return "weightgain";
+  if(value.includes("strength")||value.includes("personal")) return "strength";
   return "general";
 }
 
-function renderEquipment(program){
-  const category=equipmentCategory(program);
-  const levels=["beginner","intermediate","pro"];
+function renderEquipmentKits(program){
+  activeEquipmentProgram=program;
+  const category=getEquipmentCategory(program);
+  const kits=equipmentCatalog[category]||equipmentCatalog.general;
+  const tabs=document.getElementById("equipmentTabs");
 
-  $("equipmentTabs").innerHTML=levels.map(level=>`
-    <button class="equipment-tab ${equipmentLevel===level?"active":""}"
-      onclick="setEquipmentLevel('${level}')">
-      ${level.toUpperCase()}
-    </button>
+  tabs.innerHTML=Object.keys(equipmentLevelLabels).map(level=>`
+    <button type="button" class="equipment-tab ${selectedEquipmentLevel===level?"active":""}"
+      role="tab" aria-selected="${selectedEquipmentLevel===level}"
+      onclick="selectEquipmentLevel('${level}')">${equipmentLevelLabels[level]}</button>
   `).join("");
 
-  const kit=equipment[category][equipmentLevel];
-
-  $("equipmentContent").innerHTML=`
+  const kit=kits[selectedEquipmentLevel];
+  document.getElementById("equipmentKitContent").innerHTML=`
     <div class="equipment-card">
-      <h3>${escapeHTML(program.name)} – ${equipmentLevel.toUpperCase()} KIT</h3>
-      <ul class="equipment-list">
-        ${kit.items.map(item=>`<li>${escapeHTML(item)}</li>`).join("")}
-      </ul>
-      <p class="price">Estimated price: ₹${kit.price.toLocaleString("en-IN")}</p>
-      <p class="muted">Illustrative estimate. Equipment checkout is not connected yet.</p>
+      <h3>${safeText(program.name)} – ${equipmentLevelLabels[selectedEquipmentLevel]} Kit</h3>
+      <p class="muted">${selectedEquipmentLevel==="beginner"?"Essential items to get started safely.":selectedEquipmentLevel==="intermediate"?"For regular training and progressive workouts.":"For experienced users seeking advanced training equipment."}</p>
+      <ul class="equipment-list">${kit.items.map(item=>`<li>${safeText(item)}</li>`).join("")}</ul>
+      <div class="equipment-price">Estimated kit price: ₹${kit.price.toLocaleString("en-IN")}</div>
+      <button type="button" onclick="buyEquipmentKit('${category}','${selectedEquipmentLevel}')">Buy ${equipmentLevelLabels[selectedEquipmentLevel]} Kit</button>
+      <p class="equipment-note">Prices are illustrative estimates and may change by brand, seller and availability. Online checkout is not connected yet.</p>
     </div>
   `;
 }
 
-function setEquipmentLevel(level){
-  equipmentLevel=level;
-  renderEquipment(activeProgram);
+function selectEquipmentLevel(level){
+  if(!equipmentLevelLabels[level]||!activeEquipmentProgram) return;
+  selectedEquipmentLevel=level;
+  renderEquipmentKits(activeEquipmentProgram);
 }
 
-/* =====================================================
-   TRAINER AVAILABILITY
-===================================================== */
+function buyEquipmentKit(category,level){
+  const kit=equipmentCatalog[category]?.[level];
+  if(!kit) return;
+  const programName=activeEquipmentProgram?.name||"Fitness";
+  alert(`${programName} – ${equipmentLevelLabels[level]} Kit\nEstimated price: ₹${kit.price.toLocaleString("en-IN")}\n\nItems:\n• ${kit.items.join("\n• ")}\n\nOnline payment and order placement will be enabled after checkout integration.`);
+}
 
+/* NAVIGATION */
+function backToPrograms(){
+  document.getElementById("programPage").classList.add("hidden");
+  document.getElementById("dashboardPage").classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* LIVE AVAILABILITY */
 async function openBooking(trainerId){
-  selectedTrainer=trainers.find(t=>Number(t.id)===Number(trainerId));
-  if(!selectedTrainer)return;
+  selectedTrainer=trainers.find(trainer=>Number(trainer.id)===Number(trainerId));
+  if(!selectedTrainer) return;
 
-  clearMessage("bookingMessage");
+  document.getElementById("selectedTrainerInfo").innerHTML=`
+    <p><strong>${safeText(selectedTrainer.name)}</strong></p>
+    <p class="price">₹${Number(selectedTrainer.hourly_price).toFixed(2)} / hour</p>`;
 
-  $("selectedTrainerInfo").innerHTML=`
-    <h3>${escapeHTML(selectedTrainer.name)}</h3>
-    <p class="price">₹${Number(selectedTrainer.hourly_price).toFixed(2)} / hour</p>
-  `;
-
-  $("availabilitySlot").innerHTML="<option>Loading sessions...</option>";
-  show("bookingModal");
+  const select=document.getElementById("availabilitySlot");
+  select.innerHTML='<option value="">Loading available sessions...</option>';
+  clearError("bookingError");
+  document.getElementById("bookingModal").classList.remove("hidden");
 
   try{
     const {data,error}=await db.from("trainer_availability")
@@ -645,185 +472,150 @@ async function openBooking(trainerId){
       .gt("start_time",new Date().toISOString())
       .order("start_time");
 
-    if(error)throw error;
+    if(error) throw error;
+    selectedAvailability=data||[];
 
-    availableSlots=data || [];
-
-    if(!availableSlots.length){
-      $("availabilitySlot").innerHTML=
-        '<option value="">No upcoming sessions available</option>';
+    if(!selectedAvailability.length){
+      select.innerHTML='<option value="">No upcoming sessions available</option>';
       return;
     }
 
-    $("availabilitySlot").innerHTML=
-      '<option value="">Select a session</option>'+
-      availableSlots.map(slot=>`
-        <option value="${Number(slot.id)}">
-          ${escapeHTML(formatIST(slot.start_time))}
-          – ${escapeHTML(formatIST(slot.end_time))}
-          | ${slot.session_type==="group"?"Group":"Individual"}
-          | Capacity ${Number(slot.max_capacity)}
-        </option>
-      `).join("");
-
+    select.innerHTML='<option value="">Choose a session</option>'+selectedAvailability.map(slot=>{
+      const label=`${formatIST(slot.start_time)} – ${formatIST(slot.end_time)} | ${slot.session_type==="group"?"Group":"Individual"} | Capacity ${slot.max_capacity}`;
+      return `<option value="${Number(slot.id)}">${safeText(label)}</option>`;
+    }).join("");
   }catch(error){
-    console.error(error);
-    $("availabilitySlot").innerHTML=
-      '<option value="">Unable to load sessions</option>';
-    showMessage("bookingMessage",error.message || "Unable to load availability.");
+    console.error("Availability loading error:",error);
+    select.innerHTML='<option value="">Unable to load sessions</option>';
+    showError("bookingError",error.message||"Unable to load trainer availability.");
   }
 }
 
 function closeBooking(){
-  hide("bookingModal");
+  document.getElementById("bookingModal").classList.add("hidden");
   selectedTrainer=null;
-  availableSlots=[];
+  selectedAvailability=[];
 }
 
-/* =====================================================
-   CREATE SECURE BOOKING
-===================================================== */
-
+/* SECURE BOOKING RPC */
 async function confirmBooking(){
-  clearMessage("bookingMessage");
+  clearError("bookingError");
 
   if(!currentUser){
-    showMessage("bookingMessage","Please log in again.");
+    showError("bookingError","Please sign in again before booking.");
     return;
   }
 
-  const slotId=Number($("availabilitySlot").value);
-
-  if(!slotId || !availableSlots.some(s=>Number(s.id)===slotId)){
-    showMessage("bookingMessage","Please select an available session.");
+  if(!selectedTrainer){
+    showError("bookingError","Please select a trainer.");
     return;
   }
 
-  const button=$("confirmBookingButton");
+  const availabilityId=Number(document.getElementById("availabilitySlot").value);
+  if(!availabilityId||!selectedAvailability.some(slot=>Number(slot.id)===availabilityId)){
+    showError("bookingError","Please select an available session.");
+    return;
+  }
+
+  const button=document.getElementById("confirmBookingButton");
   button.disabled=true;
-  button.textContent="Processing...";
+  button.textContent="Booking...";
 
   try{
     const {data,error}=await db.rpc("create_fitzone_booking",{
-      p_availability_id:slotId,
+      p_availability_id:availabilityId,
       p_duration_minutes:60
     });
 
-    if(error)throw error;
+    if(error) throw error;
 
-    await loadBookings();
+    await loadCustomerBookings();
     closeBooking();
-
-    alert(
-      "Booking request created successfully.\n"+
-      "Booking ID: "+data+"\n"+
-      "Payment status: Pending"
-    );
-
+    alert(`Booking request submitted successfully. Booking ID: ${data}. Payment is still pending.`);
   }catch(error){
     console.error("Booking error:",error);
-    showMessage(
-      "bookingMessage",
-      error.message || "Booking failed. The slot may no longer be available."
-    );
+    showError("bookingError",error.message||"Unable to create booking. The slot may no longer be available.");
   }finally{
     button.disabled=false;
     button.textContent="Confirm Booking";
   }
 }
 
-/* =====================================================
-   CUSTOMER BOOKING HISTORY
-===================================================== */
+/* BOOKING HISTORY
+   If SELECT permission or RLS blocks history, show a neutral message.
+   Do not expose raw database errors on the customer dashboard. */
+async function loadCustomerBookings(){
+  const list=document.getElementById("bookingList");
 
-async function loadBookings(){
-  const {data,error}=await db.from("bookings")
-    .select("id,booking_date,booking_time,price,status,payment_status,duration_minutes,session_type,trainer:trainers(name)")
-    .eq("user_id",currentUser.id)
-    .order("created_at",{ascending:false});
+  try{
+    const {data,error}=await db.from("bookings")
+      .select("id,booking_date,booking_time,price,status,payment_status,duration_minutes,session_type,trainer:trainers(name)")
+      .eq("user_id",currentUser.id)
+      .order("created_at",{ascending:false});
 
-  if(error)throw error;
+    if(error) throw error;
 
-  bookings=data || [];
-  renderBookings();
+    sessionBookings=(data||[]).map(item=>({
+      ...item,
+      trainer_name:item.trainer?.name||"Trainer"
+    }));
+
+    renderBookings();
+  }catch(error){
+    console.error("Booking history could not be loaded:",error);
+    sessionBookings=[];
+    if(list){
+      list.innerHTML='<p class="muted">Your booking history is temporarily unavailable. You can still browse programs and trainers.</p>';
+    }
+  }
 }
 
+/* DISPLAY BOOKINGS */
 function renderBookings(){
-  $("bookingList").innerHTML=bookings.length
-    ? bookings.map(booking=>`
-      <div class="trainer">
-        <h3>${escapeHTML(booking.trainer?.name || "Trainer")}</h3>
-        <p class="muted">Date: ${escapeHTML(booking.booking_date)}</p>
-        <p class="muted">Time: ${escapeHTML(booking.booking_time)}</p>
-        <p class="price">₹${Number(booking.price).toFixed(2)}</p>
-        <p class="muted">Session: ${escapeHTML(booking.session_type)}</p>
-        <p class="muted">Booking status: ${escapeHTML(booking.status)}</p>
-        <p class="muted">Payment status: ${escapeHTML(booking.payment_status)}</p>
-      </div>
-    `).join("")
-    : '<p class="muted">No bookings yet.</p>';
+  const list=document.getElementById("bookingList");
+
+  if(!sessionBookings.length){
+    list.innerHTML='<p class="muted">No bookings to display.</p>';
+    return;
+  }
+
+  list.innerHTML=sessionBookings.map(booking=>`
+    <div class="trainer" style="margin-bottom:12px">
+      <h3>${safeText(booking.trainer_name)}</h3>
+      <p class="muted">Date: ${safeText(booking.booking_date)}</p>
+      <p class="muted">Time: ${safeText(booking.booking_time)}</p>
+      <p class="price">₹${Number(booking.price).toFixed(2)}</p>
+      <p class="muted">Status: ${safeText(booking.status)}</p>
+    </div>
+  `).join("");
 }
 
-/* =====================================================
-   RESTORE EXISTING SESSION
-===================================================== */
+/* RESTORE EXISTING SUPABASE SESSION */
+document.addEventListener("DOMContentLoaded",async()=>{
+  renderBookings();
 
-async function restoreSession(){
   const {data,error}=await db.auth.getSession();
-
   if(error){
-    console.error(error);
-    showMessage("loginMessage",error.message);
+    console.error("Session restore error:",error);
+    showError("loginError",error.message);
     return;
   }
 
   if(data.session){
     currentUser=data.session.user;
-
-    try{
-      const {data:profile,error:profileError}=await db.from("profiles")
-        .select("phone")
-        .eq("id",currentUser.id)
-        .maybeSingle();
-
-      if(profileError)throw profileError;
-
-      currentPhone=profile?.phone || "";
-
-      if(currentPhone){
-        await loadDashboard();
-      }else{
-        hide("loginPage");
-        show("profilePage");
-      }
-
-    }catch(error){
-      console.error(error);
-      showMessage("loginMessage",error.message || "Unable to restore your account.");
-    }
+    await showDashboard();
   }
-}
-
-/* =====================================================
-   AUTH STATE LISTENER
-===================================================== */
+});
 
 db.auth.onAuthStateChange((event,session)=>{
   if(event==="SIGNED_OUT"){
     currentUser=null;
-    currentPhone="";
-    bookings=[];
-
-    hide("dashboardPage");
-    hide("programPage");
-    hide("profilePage");
-    hide("logoutButton");
-    show("loginPage");
+    document.getElementById("dashboardPage").classList.add("hidden");
+    document.getElementById("programPage").classList.add("hidden");
+    document.getElementById("loginPage").classList.remove("hidden");
+    document.getElementById("logoutButton").classList.add("hidden");
   }
 });
-
-document.addEventListener("DOMContentLoaded",restoreSession);
-
 </script>
 </body>
 </html>
