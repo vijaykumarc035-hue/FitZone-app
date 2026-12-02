@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -26,10 +27,7 @@ header{
   align-items:center;
 }
 
-header h1{
-  margin:0;
-  font-size:25px;
-}
+header h1{margin:0;font-size:25px}
 
 .container{
   max-width:1050px;
@@ -72,9 +70,7 @@ button{
 
 button:hover{background:#174b85}
 button:disabled{opacity:.6;cursor:not-allowed}
-
 .secondary{background:#66788e}
-
 .hidden{display:none!important}
 
 .muted{
@@ -89,10 +85,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
   margin:12px 0;
 }
 
-.error{
-  background:#ffe9e9;
-  color:#a52323;
-}
+.error{background:#ffe9e9;color:#a52323}
 
 .program-grid{
   display:grid;
@@ -115,11 +108,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
   box-shadow:0 4px 12px rgba(0,0,0,.08);
 }
 
-.program h3{
-  color:#244b85;
-  margin:10px 0;
-}
-
+.program h3{color:#244b85;margin:10px 0}
 .emoji{font-size:34px}
 
 .trainer-grid{
@@ -135,10 +124,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
   border-radius:10px;
 }
 
-.trainer h3{
-  margin-top:0;
-  color:#244b85;
-}
+.trainer h3{margin-top:0;color:#244b85}
 
 .price{
   color:#14834c;
@@ -192,6 +178,60 @@ footer{
   text-align:center;
   padding:22px;
   color:#68778a;
+}
+
+/* EQUIPMENT KITS */
+
+.equipment-section{margin-top:20px}
+
+.equipment-tabs{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:16px 0;
+}
+
+.equipment-tab{
+  background:#e8eef7;
+  color:#244b85;
+  border:1px solid #d4deec;
+}
+
+.equipment-tab.active{
+  background:#173d70;
+  color:#fff;
+  border-color:#173d70;
+}
+
+.equipment-card{
+  background:#fff;
+  border:1px solid #e0e7f0;
+  border-radius:12px;
+  padding:20px;
+}
+
+.equipment-card h3{
+  color:#244b85;
+  margin:0 0 8px;
+}
+
+.equipment-list{
+  padding-left:20px;
+  line-height:1.9;
+  color:#435268;
+}
+
+.equipment-price{
+  font-size:20px;
+  font-weight:bold;
+  color:#14834c;
+  margin:14px 0;
+}
+
+.equipment-note{
+  font-size:13px;
+  color:#68778a;
+  line-height:1.5;
 }
 
 @media(max-width:600px){
@@ -274,10 +314,28 @@ footer{
     <h2 id="programPageTitle">Program</h2>
   </div>
 
+  <!-- TRAINERS -->
+
   <div class="card">
     <p id="programDescription" class="muted"></p>
     <h2>Available Trainers</h2>
     <div id="trainerList" class="trainer-grid"></div>
+  </div>
+
+  <!-- EQUIPMENT KITS -->
+
+  <div class="card equipment-section">
+    <h2>Recommended Equipment Kits</h2>
+
+    <p class="muted">
+      Choose a kit based on your current fitness level.
+      Equipment recommendations change with the selected fitness program.
+    </p>
+
+    <div id="equipmentTabs" class="equipment-tabs"
+      role="tablist" aria-label="Equipment kit levels"></div>
+
+    <div id="equipmentKitContent" aria-live="polite"></div>
   </div>
 
 </div>
@@ -303,6 +361,7 @@ footer{
       <button id="confirmBookingButton" onclick="confirmBooking()">
         Confirm Booking
       </button>
+
       <button class="secondary" onclick="closeBooking()">Cancel</button>
     </div>
 
@@ -502,6 +561,9 @@ function openProgram(programId){
 
   renderProgramTrainers(programId);
 
+  selectedEquipmentLevel = "beginner";
+  renderEquipmentKits(program);
+
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
@@ -541,6 +603,494 @@ function renderProgramTrainers(programId){
   `).join("");
 }
 
+/* EQUIPMENT KIT CATALOGUE */
+
+const equipmentCatalog = {
+
+  strength: {
+    beginner: {
+      price:2499,
+      items:[
+        "Exercise mat",
+        "Light resistance band set",
+        "Pair of 2–5 kg dumbbells",
+        "Skipping rope",
+        "Reusable water bottle"
+      ]
+    },
+
+    intermediate: {
+      price:6999,
+      items:[
+        "Adjustable dumbbell set",
+        "Medium/heavy resistance bands",
+        "Kettlebell (8–12 kg)",
+        "Workout bench",
+        "Foam roller"
+      ]
+    },
+
+    pro: {
+      price:18999,
+      items:[
+        "Olympic barbell and weight plates",
+        "Adjustable squat/bench rack",
+        "Competition kettlebell",
+        "Heavy resistance bands",
+        "Lifting belt and wrist wraps"
+      ]
+    }
+  },
+
+  yoga: {
+    beginner: {
+      price:1499,
+      items:[
+        "Non-slip yoga mat",
+        "Pair of yoga blocks",
+        "Yoga strap",
+        "Microfibre towel"
+      ]
+    },
+
+    intermediate: {
+      price:3499,
+      items:[
+        "Premium non-slip yoga mat",
+        "Cork yoga blocks",
+        "Cotton yoga strap",
+        "Yoga bolster",
+        "Yoga wheel"
+      ]
+    },
+
+    pro: {
+      price:6999,
+      items:[
+        "Professional grip yoga mat",
+        "Cork block pair",
+        "Yoga wheel",
+        "Premium bolster and meditation cushion",
+        "Yoga blanket"
+      ]
+    }
+  },
+
+  zumba: {
+    beginner: {
+      price:1999,
+      items:[
+        "Dance-fitness shoes",
+        "Light hand weights (0.5–1 kg)",
+        "Sweat towel",
+        "Insulated water bottle"
+      ]
+    },
+
+    intermediate: {
+      price:3999,
+      items:[
+        "Studio dance shoes",
+        "Zumba toning sticks",
+        "Mini resistance loop bands",
+        "Quick-dry workout towel",
+        "Exercise mat"
+      ]
+    },
+
+    pro: {
+      price:7499,
+      items:[
+        "Professional dance-training shoes",
+        "Toning stick set",
+        "Weighted fitness hoops",
+        "Performance resistance bands",
+        "Portable speaker"
+      ]
+    }
+  },
+
+  calisthenics: {
+    beginner: {
+      price:1799,
+      items:[
+        "Doorway pull-up bar (check safe installation)",
+        "Push-up bars",
+        "Light resistance bands",
+        "Exercise mat"
+      ]
+    },
+
+    intermediate: {
+      price:4999,
+      items:[
+        "Stable parallettes",
+        "Gymnastic rings with straps",
+        "Pull-up bar",
+        "Resistance band set",
+        "Ab wheel"
+      ]
+    },
+
+    pro: {
+      price:9999,
+      items:[
+        "Heavy-duty gymnastic rings",
+        "Professional parallettes",
+        "Weighted dip belt",
+        "Advanced resistance bands",
+        "Wrist supports and chalk"
+      ]
+    }
+  },
+
+  animal: {
+    beginner: {
+      price:1699,
+      items:[
+        "Non-slip exercise mat",
+        "Mini resistance bands",
+        "Foam roller",
+        "Mobility ball"
+      ]
+    },
+
+    intermediate: {
+      price:3499,
+      items:[
+        "Thick movement mat",
+        "Long resistance band",
+        "Foam roller",
+        "Mobility balls",
+        "Yoga blocks"
+      ]
+    },
+
+    pro: {
+      price:5999,
+      items:[
+        "Premium movement mat",
+        "Multi-resistance band set",
+        "Mobility roller and ball kit",
+        "Wrist supports",
+        "Agility markers"
+      ]
+    }
+  },
+
+  pilates: {
+    beginner: {
+      price:1999,
+      items:[
+        "Pilates mat",
+        "Pilates ring",
+        "Light resistance band",
+        "Small Pilates ball"
+      ]
+    },
+
+    intermediate: {
+      price:4499,
+      items:[
+        "Thick Pilates mat",
+        "Pilates ring",
+        "Long resistance band set",
+        "Medium Pilates ball",
+        "Foam roller"
+      ]
+    },
+
+    pro: {
+      price:8999,
+      items:[
+        "Professional Pilates mat",
+        "Pilates ring and arc",
+        "Full resistance band set",
+        "Large stability ball",
+        "Premium foam roller"
+      ]
+    }
+  },
+
+  cardio: {
+    beginner: {
+      price:1499,
+      items:[
+        "Skipping rope",
+        "Exercise mat",
+        "Light resistance band",
+        "Water bottle"
+      ]
+    },
+
+    intermediate: {
+      price:3999,
+      items:[
+        "Speed skipping rope",
+        "Adjustable step platform",
+        "Medium resistance bands",
+        "Heart-rate monitor"
+      ]
+    },
+
+    pro: {
+      price:8999,
+      items:[
+        "Professional speed rope",
+        "Plyometric step/box",
+        "Weighted vest",
+        "Heart-rate monitor",
+        "Agility ladder"
+      ]
+    }
+  },
+
+  weightloss: {
+    beginner: {
+      price:1999,
+      items:[
+        "Walking/running shoes",
+        "Skipping rope",
+        "Exercise mat",
+        "Light resistance bands"
+      ]
+    },
+
+    intermediate: {
+      price:4999,
+      items:[
+        "Training shoes",
+        "Adjustable dumbbells",
+        "Kettlebell (6–8 kg)",
+        "Resistance band set",
+        "Foam roller"
+      ]
+    },
+
+    pro: {
+      price:10999,
+      items:[
+        "Performance training shoes",
+        "Adjustable dumbbell set",
+        "Kettlebell set",
+        "Weighted vest",
+        "Plyometric box"
+      ]
+    }
+  },
+
+  weightgain: {
+    beginner: {
+      price:2499,
+      items:[
+        "Exercise mat",
+        "Pair of light dumbbells",
+        "Resistance band set",
+        "Skipping rope"
+      ]
+    },
+
+    intermediate: {
+      price:6999,
+      items:[
+        "Adjustable dumbbell set",
+        "Kettlebell (8–12 kg)",
+        "Workout bench",
+        "Resistance bands",
+        "Lifting gloves"
+      ]
+    },
+
+    pro: {
+      price:18999,
+      items:[
+        "Olympic barbell and plates",
+        "Squat/bench rack",
+        "Adjustable dumbbells",
+        "Heavy kettlebell",
+        "Lifting belt"
+      ]
+    }
+  },
+
+  general: {
+    beginner: {
+      price:1799,
+      items:[
+        "Exercise mat",
+        "Light resistance bands",
+        "Skipping rope",
+        "Water bottle"
+      ]
+    },
+
+    intermediate: {
+      price:4499,
+      items:[
+        "Adjustable dumbbells",
+        "Kettlebell",
+        "Resistance band set",
+        "Foam roller"
+      ]
+    },
+
+    pro: {
+      price:9999,
+      items:[
+        "Heavy dumbbell set",
+        "Barbell and plates",
+        "Training bench",
+        "Heavy resistance bands",
+        "Foam roller"
+      ]
+    }
+  }
+};
+
+/* EQUIPMENT LEVELS */
+
+const equipmentLevelLabels = {
+  beginner:"Beginner",
+  intermediate:"Intermediate",
+  pro:"Pro"
+};
+
+let selectedEquipmentLevel = "beginner";
+let activeEquipmentProgram = null;
+
+/* IDENTIFY EQUIPMENT CATEGORY */
+
+function getEquipmentCategory(program){
+
+  const value = `${program?.id ?? ""} ${program?.name ?? ""}`
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g," ");
+
+  if(value.includes("yoga")) return "yoga";
+  if(value.includes("zumba") || value.includes("dance")) return "zumba";
+
+  if(value.includes("calisthenic") || value.includes("bodyweight"))
+    return "calisthenics";
+
+  if(value.includes("animal")) return "animal";
+  if(value.includes("pilates")) return "pilates";
+
+  if(value.includes("cardio") || value.includes("run"))
+    return "cardio";
+
+  if(value.includes("weight loss") || value.includes("weightloss"))
+    return "weightloss";
+
+  if(value.includes("weight gain") || value.includes("weightgain"))
+    return "weightgain";
+
+  if(value.includes("strength") || value.includes("personal"))
+    return "strength";
+
+  return "general";
+}
+
+/* DISPLAY EQUIPMENT KITS */
+
+function renderEquipmentKits(program){
+
+  activeEquipmentProgram = program;
+
+  const category = getEquipmentCategory(program);
+
+  const kits = equipmentCatalog[category] || equipmentCatalog.general;
+
+  const tabs = document.getElementById("equipmentTabs");
+
+  tabs.innerHTML = Object.keys(equipmentLevelLabels).map(level => `
+    <button
+      type="button"
+      class="equipment-tab ${selectedEquipmentLevel===level?"active":""}"
+      role="tab"
+      aria-selected="${selectedEquipmentLevel===level}"
+      onclick="selectEquipmentLevel('${level}')">
+
+      ${equipmentLevelLabels[level]}
+
+    </button>
+  `).join("");
+
+  const kit = kits[selectedEquipmentLevel];
+
+  document.getElementById("equipmentKitContent").innerHTML = `
+    <div class="equipment-card">
+
+      <h3>
+        ${safeText(program.name)} – ${equipmentLevelLabels[selectedEquipmentLevel]} Kit
+      </h3>
+
+      <p class="muted">
+        ${
+          selectedEquipmentLevel === "beginner"
+          ? "Essential items to get started safely."
+          : selectedEquipmentLevel === "intermediate"
+          ? "For regular training and progressive workouts."
+          : "For experienced users seeking advanced training equipment."
+        }
+      </p>
+
+      <ul class="equipment-list">
+        ${kit.items.map(item=>`<li>${safeText(item)}</li>`).join("")}
+      </ul>
+
+      <div class="equipment-price">
+        Estimated kit price: ₹${kit.price.toLocaleString("en-IN")}
+      </div>
+
+      <button
+        type="button"
+        onclick="buyEquipmentKit('${category}','${selectedEquipmentLevel}')">
+
+        Buy ${equipmentLevelLabels[selectedEquipmentLevel]} Kit
+
+      </button>
+
+      <p class="equipment-note">
+        Prices are illustrative estimates and may change by brand,
+        seller and availability. The Buy Kit button currently demonstrates
+        the purchase selection; online checkout is not connected yet.
+      </p>
+
+    </div>
+  `;
+}
+
+/* SWITCH EQUIPMENT TABS */
+
+function selectEquipmentLevel(level){
+
+  if(!equipmentLevelLabels[level] || !activeEquipmentProgram)
+    return;
+
+  selectedEquipmentLevel = level;
+
+  renderEquipmentKits(activeEquipmentProgram);
+}
+
+/* BUY EQUIPMENT KIT */
+
+function buyEquipmentKit(category, level){
+
+  const kit = equipmentCatalog[category]?.[level];
+
+  if(!kit) return;
+
+  const programName = activeEquipmentProgram?.name || "Fitness";
+
+  alert(
+    `${programName} – ${equipmentLevelLabels[level]} Kit\n` +
+    `Estimated price: ₹${kit.price.toLocaleString("en-IN")}\n\n` +
+    `Items:\n• ${kit.items.join("\n• ")}\n\n` +
+    `Your kit selection is ready. Online payment and order placement ` +
+    `will be enabled after store/checkout integration.`
+  );
+}
+
 /* BACK TO DASHBOARD */
 
 function backToPrograms(){
@@ -563,6 +1113,7 @@ function openBooking(trainerId){
 
   document.getElementById("selectedTrainerInfo").innerHTML=`
     <p><strong>${safeText(selectedTrainer.name)}</strong></p>
+
     <p class="price">
       ₹${Number(selectedTrainer.hourly_price).toFixed(2)} / hour
     </p>
@@ -578,7 +1129,9 @@ function openBooking(trainerId){
 }
 
 function closeBooking(){
+
   document.getElementById("bookingModal").classList.add("hidden");
+
   selectedTrainer=null;
 }
 
@@ -666,13 +1219,21 @@ function renderBookings(){
 
       <h3>${safeText(booking.trainer_name)}</h3>
 
-      <p class="muted">Date: ${safeText(booking.booking_date)}</p>
+      <p class="muted">
+        Date: ${safeText(booking.booking_date)}
+      </p>
 
-      <p class="muted">Time: ${safeText(booking.booking_time)}</p>
+      <p class="muted">
+        Time: ${safeText(booking.booking_time)}
+      </p>
 
-      <p class="price">₹${Number(booking.price).toFixed(2)}</p>
+      <p class="price">
+        ₹${Number(booking.price).toFixed(2)}
+      </p>
 
-      <p class="muted">Status: ${safeText(booking.status)}</p>
+      <p class="muted">
+        Status: ${safeText(booking.status)}
+      </p>
 
     </div>
   `).join("");
@@ -681,11 +1242,13 @@ function renderBookings(){
 /* INITIAL LOAD */
 
 document.addEventListener("DOMContentLoaded",()=>{
+
   renderBookings();
 
   if(currentPhone){
     showDashboard();
   }
+
 });
 
 </script>
