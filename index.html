@@ -3,9 +3,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FITZONE | Fitness Booking</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FITZONE - Fitness Booking</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#222}
@@ -18,7 +19,7 @@ input,select{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #d4dce8;
 button{background:#2463a8;color:white;border:0;padding:12px 18px;border-radius:7px;font-size:15px;cursor:pointer}
 button:disabled{opacity:.6;cursor:not-allowed}
 button:hover{filter:brightness(.92)}
-.google{background:#fff;color:#333;border:1px solid #ccc;width:100%;margin-top:10px}
+.google{background:white;color:#333;border:1px solid #ccc;width:100%;margin-top:10px}
 .facebook{background:#1877f2;width:100%;margin-top:10px}
 .secondary{background:#66788e}
 .hidden{display:none!important}
@@ -49,6 +50,7 @@ footer{text-align:center;padding:22px;color:#68778a}
 @media(max-width:600px){.container{padding:13px}header h1{font-size:21px}}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -56,21 +58,32 @@ footer{text-align:center;padding:22px;color:#68778a}
   <button id="logoutButton" class="secondary hidden" onclick="logout()">Logout</button>
 </header>
 
-<!-- LOGIN PAGE -->
+<!-- LOGIN -->
 <div id="loginPage" class="container">
   <div class="card">
     <h2>Welcome to FITZONE</h2>
     <p class="muted">Sign in to discover trainers and book your fitness sessions.</p>
 
     <label for="phone">Mobile number</label>
-    <input id="phone" type="tel" placeholder="+919876543210" autocomplete="tel">
+    <div style="display:flex;gap:8px;align-items:center">
+      <div style="padding:13px;background:#edf1f7;border-radius:7px">+91</div>
+      <input id="phone" type="tel" maxlength="10" inputmode="numeric"
+        placeholder="Enter 10-digit mobile number" autocomplete="tel-national">
+    </div>
+
     <button id="sendOtpButton" onclick="sendOTP()" style="width:100%">Send OTP</button>
 
     <div id="otpSection" class="hidden">
       <label for="otp">Enter OTP</label>
-      <input id="otp" type="text" inputmode="numeric" maxlength="6" placeholder="Enter SMS OTP" autocomplete="one-time-code">
-      <button id="verifyOtpButton" onclick="verifyOTP()" style="width:100%">Verify OTP & Login</button>
-      <button class="secondary" onclick="sendOTP()" style="width:100%;margin-top:8px">Resend OTP</button>
+      <input id="otp" type="text" inputmode="numeric" maxlength="6"
+        placeholder="Enter 6-digit OTP" autocomplete="one-time-code">
+      <button id="verifyOtpButton" onclick="verifyOTP()" style="width:100%">
+        Verify OTP & Login
+      </button>
+      <p class="muted">Development OTP: <strong>123456</strong></p>
+      <button class="secondary" onclick="sendOTP()" style="width:100%;margin-top:8px">
+        Change Phone Number
+      </button>
     </div>
 
     <div id="loginMessage" class="hidden message"></div>
@@ -78,30 +91,31 @@ footer{text-align:center;padding:22px;color:#68778a}
     <hr>
     <p class="muted" style="text-align:center">Or continue with</p>
 
-    <button class="google" onclick="socialLogin('google')">
+    <button class="google" onclick="socialLogin('Google')">
       Continue with Google
     </button>
-    <button class="facebook" onclick="socialLogin('facebook')">
+    <button class="facebook" onclick="socialLogin('Facebook')">
       Continue with Facebook
     </button>
 
     <p class="muted">By continuing, you agree to FITZONE's terms and privacy policy.</p>
+    <p class="muted">Development login only. Real OTP and social login will be configured before launch.</p>
   </div>
 </div>
 
-<!-- PHONE PROFILE SETUP -->
+<!-- PROFILE SETUP -->
 <div id="profilePage" class="container hidden">
   <div class="card">
     <h2>Complete your profile</h2>
-    <p class="muted">Please provide your mobile number before making a booking.</p>
-    <label for="profilePhone">Mobile number with country code</label>
-    <input id="profilePhone" type="tel" placeholder="+919876543210">
-    <button id="savePhoneButton" onclick="savePhone()" style="width:100%">Save and Continue</button>
+    <p class="muted">Enter your mobile number to continue.</p>
+    <input id="profilePhone" type="tel" maxlength="10" inputmode="numeric"
+      placeholder="Enter 10-digit mobile number">
+    <button onclick="savePhone()" style="width:100%">Save and Continue</button>
     <div id="profileMessage" class="hidden message"></div>
   </div>
 </div>
 
-<!-- CUSTOMER DASHBOARD -->
+<!-- DASHBOARD -->
 <div id="dashboardPage" class="container hidden">
   <div class="card">
     <h2>Welcome to FITZONE!</h2>
@@ -127,6 +141,7 @@ footer{text-align:center;padding:22px;color:#68778a}
     <button class="back-button" onclick="backToDashboard()">← Back</button>
     <h2 id="programTitle"></h2>
   </div>
+
   <div class="card">
     <p id="programDescription" class="muted"></p>
     <h2>Available Trainers</h2>
@@ -146,12 +161,15 @@ footer{text-align:center;padding:22px;color:#68778a}
   <div class="modal-content">
     <h2>Book Your Session</h2>
     <div id="selectedTrainerInfo"></div>
+
     <label for="availabilitySlot">Available session</label>
     <select id="availabilitySlot">
       <option value="">Loading sessions...</option>
     </select>
+
     <p class="muted">Booking duration: 60 minutes.</p>
     <div id="bookingMessage" class="hidden message error"></div>
+
     <div class="actions">
       <button id="confirmBookingButton" onclick="confirmBooking()">Confirm Booking</button>
       <button class="secondary" onclick="closeBooking()">Cancel</button>
@@ -162,12 +180,19 @@ footer{text-align:center;padding:22px;color:#68778a}
 <footer>© 2026 FITZONE. All rights reserved.</footer>
 
 <script>
-/* SUPABASE CONFIGURATION */
+/* =====================================================
+   SUPABASE CONFIGURATION
+===================================================== */
+
 const SUPABASE_URL = "https://iwegnauxgklcxzbgxlgy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_e5D-ZoffihaefV1OYEUzlQ_FgEvLAIj";
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-/* APP STATE */
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+/* =====================================================
+   APP STATE
+===================================================== */
+
 let currentUser = null;
 let currentPhone = "";
 let programs = [];
@@ -177,294 +202,324 @@ let availableSlots = [];
 let bookings = [];
 let activeProgram = null;
 let equipmentLevel = "beginner";
-let authBusy = false;
+
+const DUMMY_OTP = "123456";
 
 const emojis = {
-  strength:"🏋️",yoga:"🧘",zumba:"💃",personal:"🤸",
-  cardio:"🏃",weightgain:"🥗",weightloss:"🔥"
+  strength:"🏋️",
+  yoga:"🧘",
+  zumba:"💃",
+  personal:"🤸",
+  cardio:"🏃",
+  weightgain:"🥗",
+  weightloss:"🔥"
 };
 
-function $(id){return document.getElementById(id)}
-function show(id){$(id).classList.remove("hidden")}
-function hide(id){$(id).classList.add("hidden")}
+function $(id){
+  return document.getElementById(id);
+}
 
-function message(id,text,type="error"){
+function show(id){
+  $(id).classList.remove("hidden");
+}
+
+function hide(id){
+  $(id).classList.add("hidden");
+}
+
+function showMessage(id,text,type="error"){
   $(id).textContent=text;
   $(id).className="message "+type;
 }
+
 function clearMessage(id){
   $(id).textContent="";
   $(id).className="hidden message";
 }
+
 function escapeHTML(value){
-  return String(value??"").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
   })[c]);
 }
+
+function validIndianPhone(value){
+  return /^[6-9][0-9]{9}$/.test(value);
+}
+
 function formatIST(value){
   return new Date(value).toLocaleString("en-IN",{
-    timeZone:"Asia/Kolkata",day:"2-digit",month:"short",year:"numeric",
-    hour:"2-digit",minute:"2-digit",hour12:true
+    timeZone:"Asia/Kolkata",
+    day:"2-digit",
+    month:"short",
+    year:"numeric",
+    hour:"2-digit",
+    minute:"2-digit",
+    hour12:true
   });
 }
-function validPhone(value){
-  return /^\+[1-9][0-9]{7,14}$/.test(value);
-}
 
-/* PHONE OTP AUTHENTICATION */
-async function sendOTP(){
+/* =====================================================
+   DUMMY PHONE OTP LOGIN
+===================================================== */
+
+function sendOTP(){
   clearMessage("loginMessage");
+
   const phone=$("phone").value.trim();
 
-  if(!validPhone(phone)){
-    message("loginMessage","Enter a valid phone number including country code. Example: +919876543210");
+  if(!validIndianPhone(phone)){
+    showMessage("loginMessage","Enter a valid 10-digit Indian mobile number.");
     return;
   }
 
-  const button=$("sendOtpButton");
-  button.disabled=true;
-  button.textContent="Sending OTP...";
+  show("otpSection");
+  $("otp").value="";
 
-  try{
-    const {error}=await db.auth.signInWithOtp({
-      phone:phone,
-      options:{shouldCreateUser:true}
-    });
-    if(error) throw error;
-
-    show("otpSection");
-    message("loginMessage","OTP sent. Please check your SMS.", "success");
-  }catch(error){
-    console.error(error);
-    message("loginMessage",error.message || "Unable to send OTP.");
-  }finally{
-    button.disabled=false;
-    button.textContent="Send OTP";
-  }
+  showMessage(
+    "loginMessage",
+    "Demo OTP is ready. Enter 123456 to continue. No SMS has been sent.",
+    "success"
+  );
 }
 
 async function verifyOTP(){
   clearMessage("loginMessage");
-  const phone=$("phone").value.trim();
-  const token=$("otp").value.trim();
 
-  if(!validPhone(phone)){
-    message("loginMessage","Enter a valid phone number.");
+  const phone=$("phone").value.trim();
+  const otp=$("otp").value.trim();
+
+  if(!validIndianPhone(phone)){
+    showMessage("loginMessage","Enter a valid 10-digit Indian mobile number.");
     return;
   }
-  if(!/^[0-9]{6}$/.test(token)){
-    message("loginMessage","Enter the 6-digit OTP received by SMS.");
+
+  if(otp!==DUMMY_OTP){
+    showMessage("loginMessage","Incorrect OTP. For testing, enter 123456.");
     return;
   }
 
   const button=$("verifyOtpButton");
   button.disabled=true;
-  button.textContent="Verifying...";
+  button.textContent="Signing in...";
 
   try{
-    const {data,error}=await db.auth.verifyOtp({
-      phone:phone,
-      token:token,
-      type:"sms"
-    });
+    /*
+      Create an anonymous Supabase user.
+      This gives the customer an authenticated UID,
+      which is required by the secure booking RPC.
+    */
+
+    const {data,error}=await db.auth.signInAnonymously();
+
     if(error) throw error;
 
     currentUser=data.user;
-    await handleAuthenticatedUser(phone);
+    currentPhone="+91"+phone;
+
+    await savePhoneToProfile(currentPhone);
+    await loadDashboard();
+
   }catch(error){
-    console.error(error);
-    message("loginMessage",error.message || "OTP verification failed.");
+    console.error("Login error:",error);
+
+    showMessage(
+      "loginMessage",
+      error.message || "Unable to sign in. Please try again."
+    );
   }finally{
     button.disabled=false;
     button.textContent="Verify OTP & Login";
   }
 }
 
-/* GOOGLE AND FACEBOOK */
-async function socialLogin(provider){
-  clearMessage("loginMessage");
+/* =====================================================
+   GOOGLE AND FACEBOOK PLACEHOLDERS
+===================================================== */
 
-  try{
-    const redirectTo=window.location.origin+window.location.pathname;
-    const {error}=await db.auth.signInWithOAuth({
-      provider:provider,
-      options:{
-        redirectTo:redirectTo
-      }
-    });
-    if(error) throw error;
-  }catch(error){
-    console.error(error);
-    message("loginMessage",error.message || "Social login failed.");
-  }
+function socialLogin(provider){
+  alert(
+    provider+" login is coming soon.\n\n"+
+    "Currently FITZONE uses dummy phone OTP 123456.\n"+
+    "Google and Facebook authentication will be connected later."
+  );
 }
 
-/* AUTHENTICATED USER HANDLING */
-async function handleAuthenticatedUser(phoneFromOTP=null){
-  const {data:{user},error}=await db.auth.getUser();
+/* =====================================================
+   SAVE CUSTOMER PHONE
+===================================================== */
+
+async function savePhoneToProfile(phone){
+  const {error}=await db.rpc("save_fitzone_profile_phone",{
+    p_phone:phone
+  });
+
   if(error) throw error;
-  if(!user) throw new Error("Could not identify the signed-in user.");
-
-  currentUser=user;
-
-  if(phoneFromOTP){
-    const {error:saveError}=await db.rpc("save_fitzone_profile_phone",{
-      p_phone:phoneFromOTP
-    });
-    if(saveError) throw saveError;
-    currentPhone=phoneFromOTP;
-  }else{
-    const {data:profile,error:profileError}=await db.from("profiles")
-      .select("phone")
-      .eq("id",user.id)
-      .maybeSingle();
-
-    if(profileError) throw profileError;
-    currentPhone=profile?.phone || user.phone || "";
-  }
-
-  if(!currentPhone){
-    hide("loginPage");
-    hide("dashboardPage");
-    hide("programPage");
-    show("profilePage");
-    $("profilePhone").value="";
-    return;
-  }
-
-  if(!validPhone(currentPhone)){
-    hide("loginPage");
-    hide("dashboardPage");
-    hide("programPage");
-    show("profilePage");
-    $("profilePhone").value="";
-    return;
-  }
-
-  await loadDashboard();
 }
 
-/* SAVE PHONE FOR SOCIAL LOGIN */
 async function savePhone(){
   clearMessage("profileMessage");
-  const phone=$("profilePhone").value.trim();
 
-  if(!validPhone(phone)){
-    message("profileMessage","Enter a valid phone number including country code.");
+  const number=$("profilePhone").value.trim();
+
+  if(!validIndianPhone(number)){
+    showMessage("profileMessage","Enter a valid 10-digit Indian mobile number.");
     return;
   }
 
-  const button=$("savePhoneButton");
-  button.disabled=true;
-  button.textContent="Saving...";
+  if(!currentUser){
+    showMessage("profileMessage","Please log in again.");
+    return;
+  }
 
   try{
-    const {error}=await db.rpc("save_fitzone_profile_phone",{
-      p_phone:phone
-    });
-    if(error) throw error;
-
-    currentPhone=phone;
+    currentPhone="+91"+number;
+    await savePhoneToProfile(currentPhone);
     await loadDashboard();
   }catch(error){
     console.error(error);
-    message("profileMessage",error.message || "Unable to save phone number.");
-  }finally{
-    button.disabled=false;
-    button.textContent="Save and Continue";
+    showMessage("profileMessage",error.message || "Unable to save phone number.");
   }
 }
 
-/* LOGOUT */
+/* =====================================================
+   LOGOUT
+===================================================== */
+
 async function logout(){
   const {error}=await db.auth.signOut();
+
   if(error){
-    alert(error.message);
+    alert("Unable to sign out: "+error.message);
     return;
   }
+
   currentUser=null;
   currentPhone="";
   programs=[];
   trainers=[];
   bookings=[];
   selectedTrainer=null;
+
   hide("dashboardPage");
   hide("programPage");
   hide("profilePage");
   hide("logoutButton");
+
   show("loginPage");
   hide("otpSection");
+
   $("phone").value="";
   $("otp").value="";
+
   clearMessage("loginMessage");
 }
 
-/* DASHBOARD */
+/* =====================================================
+   LOAD CUSTOMER DASHBOARD
+===================================================== */
+
 async function loadDashboard(){
   hide("loginPage");
   hide("profilePage");
   hide("programPage");
+
   show("dashboardPage");
   show("logoutButton");
 
-  $("customerIdentity").textContent=
-    currentUser?.email || currentPhone || "FITZONE customer";
+  $("customerIdentity").textContent=currentPhone;
 
   try{
-    await Promise.all([loadProgramsAndTrainers(),loadBookings()]);
+    await Promise.all([
+      loadProgramsAndTrainers(),
+      loadBookings()
+    ]);
   }catch(error){
     console.error(error);
-    message("dashboardMessage",error.message || "Unable to load dashboard.");
+    showMessage(
+      "dashboardMessage",
+      error.message || "Unable to load dashboard."
+    );
   }
 }
 
+/* =====================================================
+   LOAD PROGRAMS AND TRAINERS
+===================================================== */
+
 async function loadProgramsAndTrainers(){
-  const [p,t]=await Promise.all([
+  const [programResult,trainerResult]=await Promise.all([
     db.from("programs").select("*").order("name"),
     db.from("trainers").select("*").order("name")
   ]);
-  if(p.error) throw p.error;
-  if(t.error) throw t.error;
-  programs=p.data||[];
-  trainers=t.data||[];
+
+  if(programResult.error) throw programResult.error;
+  if(trainerResult.error) throw trainerResult.error;
+
+  programs=programResult.data || [];
+  trainers=trainerResult.data || [];
+
   renderPrograms();
 }
 
 function renderPrograms(){
-  $("programList").innerHTML=programs.map(p=>`
-    <div class="program" onclick="openProgram('${escapeHTML(p.id)}')">
-      <div class="emoji">${emojis[p.id]||"🏅"}</div>
-      <h3>${escapeHTML(p.name)}</h3>
-      <p class="muted">${escapeHTML(p.description||"")}</p>
+  const list=$("programList");
+
+  if(!programs.length){
+    list.innerHTML="<p>No fitness programs available.</p>";
+    return;
+  }
+
+  list.innerHTML=programs.map(program=>`
+    <div class="program" onclick="openProgram('${escapeHTML(program.id)}')">
+      <div class="emoji">${emojis[program.id] || "🏅"}</div>
+      <h3>${escapeHTML(program.name)}</h3>
+      <p class="muted">${escapeHTML(program.description || "")}</p>
     </div>
-  `).join("") || "<p>No programs available.</p>";
+  `).join("");
 }
 
-/* PROGRAM AND TRAINER LIST */
-function openProgram(id){
-  const p=programs.find(x=>x.id===id);
-  if(!p)return;
-  activeProgram=p;
+/* =====================================================
+   PROGRAM DETAILS AND TRAINERS
+===================================================== */
+
+function openProgram(programId){
+  const program=programs.find(p=>p.id===programId);
+  if(!program) return;
+
+  activeProgram=program;
+
   hide("dashboardPage");
   show("programPage");
-  $("programTitle").textContent=p.name;
-  $("programDescription").textContent=p.description||"";
-  renderTrainers(id);
+
+  $("programTitle").textContent=program.name;
+  $("programDescription").textContent=program.description || "";
+
+  renderTrainers(programId);
+
   equipmentLevel="beginner";
-  renderEquipment(p);
+  renderEquipment(program);
+
   window.scrollTo(0,0);
 }
 
 function renderTrainers(programId){
-  const matches=trainers.filter(t=>t.program_id===programId);
-  $("trainerList").innerHTML=matches.map(t=>`
-    <div class="trainer">
-      <h3>${escapeHTML(t.name)}</h3>
-      <p class="muted">Experience: ${escapeHTML(t.experience||"Not specified")}</p>
-      <p class="price">₹${Number(t.hourly_price).toFixed(2)} / hour</p>
-      <button onclick="openBooking(${Number(t.id)})">View Slots & Book</button>
-    </div>
-  `).join("") || "<p>No trainers available.</p>";
+  const matching=trainers.filter(t=>t.program_id===programId);
+
+  $("trainerList").innerHTML=matching.length
+    ? matching.map(trainer=>`
+      <div class="trainer">
+        <h3>${escapeHTML(trainer.name)}</h3>
+        <p class="muted">Experience: ${escapeHTML(trainer.experience || "Not specified")}</p>
+        <p class="price">₹${Number(trainer.hourly_price).toFixed(2)} / hour</p>
+        <button onclick="openBooking(${Number(trainer.id)})">View Slots & Book</button>
+      </div>
+    `).join("")
+    : "<p>No trainers available for this program.</p>";
 }
 
 function backToDashboard(){
@@ -473,7 +528,10 @@ function backToDashboard(){
   window.scrollTo(0,0);
 }
 
-/* EQUIPMENT KITS */
+/* =====================================================
+   EQUIPMENT KITS
+===================================================== */
+
 const equipment={
   strength:{
     beginner:{price:2499,items:["Exercise mat","Light resistance bands","2–5 kg dumbbells","Skipping rope"]},
@@ -517,34 +575,43 @@ const equipment={
   }
 };
 
-function equipmentCategory(p){
-  const s=(p.id+" "+p.name).toLowerCase();
+function equipmentCategory(program){
+  const s=(program.id+" "+program.name).toLowerCase();
+
   if(s.includes("yoga"))return "yoga";
   if(s.includes("zumba"))return "zumba";
   if(s.includes("cardio"))return "cardio";
-  if(s.includes("weightgain")||s.includes("weight gain"))return "weightgain";
-  if(s.includes("weightloss")||s.includes("weight loss"))return "weightloss";
+  if(s.includes("weightgain") || s.includes("weight gain"))return "weightgain";
+  if(s.includes("weightloss") || s.includes("weight loss"))return "weightloss";
   if(s.includes("strength"))return "strength";
   if(s.includes("personal"))return "personal";
+
   return "general";
 }
 
-function renderEquipment(p){
-  const category=equipmentCategory(p);
+function renderEquipment(program){
+  const category=equipmentCategory(program);
   const levels=["beginner","intermediate","pro"];
+
   $("equipmentTabs").innerHTML=levels.map(level=>`
     <button class="equipment-tab ${equipmentLevel===level?"active":""}"
-      onclick="setEquipmentLevel('${level}')">${level.toUpperCase()}</button>
+      onclick="setEquipmentLevel('${level}')">
+      ${level.toUpperCase()}
+    </button>
   `).join("");
 
   const kit=equipment[category][equipmentLevel];
+
   $("equipmentContent").innerHTML=`
     <div class="equipment-card">
-      <h3>${escapeHTML(p.name)} – ${equipmentLevel.toUpperCase()} KIT</h3>
-      <ul class="equipment-list">${kit.items.map(i=>`<li>${escapeHTML(i)}</li>`).join("")}</ul>
+      <h3>${escapeHTML(program.name)} – ${equipmentLevel.toUpperCase()} KIT</h3>
+      <ul class="equipment-list">
+        ${kit.items.map(item=>`<li>${escapeHTML(item)}</li>`).join("")}
+      </ul>
       <p class="price">Estimated price: ₹${kit.price.toLocaleString("en-IN")}</p>
       <p class="muted">Illustrative estimate. Equipment checkout is not connected yet.</p>
-    </div>`;
+    </div>
+  `;
 }
 
 function setEquipmentLevel(level){
@@ -552,17 +619,22 @@ function setEquipmentLevel(level){
   renderEquipment(activeProgram);
 }
 
-/* TRAINER AVAILABILITY */
+/* =====================================================
+   TRAINER AVAILABILITY
+===================================================== */
+
 async function openBooking(trainerId){
   selectedTrainer=trainers.find(t=>Number(t.id)===Number(trainerId));
   if(!selectedTrainer)return;
 
   clearMessage("bookingMessage");
+
   $("selectedTrainerInfo").innerHTML=`
     <h3>${escapeHTML(selectedTrainer.name)}</h3>
     <p class="price">₹${Number(selectedTrainer.hourly_price).toFixed(2)} / hour</p>
   `;
-  $("availabilitySlot").innerHTML="<option>Loading...</option>";
+
+  $("availabilitySlot").innerHTML="<option>Loading sessions...</option>";
   show("bookingModal");
 
   try{
@@ -574,20 +646,31 @@ async function openBooking(trainerId){
       .order("start_time");
 
     if(error)throw error;
-    availableSlots=data||[];
 
-    $("availabilitySlot").innerHTML=availableSlots.length
-      ? '<option value="">Select a session</option>'+availableSlots.map(s=>`
-        <option value="${s.id}">
-          ${escapeHTML(formatIST(s.start_time))} – ${escapeHTML(formatIST(s.end_time))}
-          | ${s.session_type==="group"?"Group":"Individual"}
-          | Capacity ${s.max_capacity}
-        </option>`).join("")
-      : '<option value="">No upcoming sessions available</option>';
+    availableSlots=data || [];
+
+    if(!availableSlots.length){
+      $("availabilitySlot").innerHTML=
+        '<option value="">No upcoming sessions available</option>';
+      return;
+    }
+
+    $("availabilitySlot").innerHTML=
+      '<option value="">Select a session</option>'+
+      availableSlots.map(slot=>`
+        <option value="${Number(slot.id)}">
+          ${escapeHTML(formatIST(slot.start_time))}
+          – ${escapeHTML(formatIST(slot.end_time))}
+          | ${slot.session_type==="group"?"Group":"Individual"}
+          | Capacity ${Number(slot.max_capacity)}
+        </option>
+      `).join("");
+
   }catch(error){
     console.error(error);
-    $("availabilitySlot").innerHTML='<option value="">Unable to load sessions</option>';
-    message("bookingMessage",error.message||"Could not load availability.");
+    $("availabilitySlot").innerHTML=
+      '<option value="">Unable to load sessions</option>';
+    showMessage("bookingMessage",error.message || "Unable to load availability.");
   }
 }
 
@@ -597,14 +680,22 @@ function closeBooking(){
   availableSlots=[];
 }
 
-/* SECURE BOOKING */
+/* =====================================================
+   CREATE SECURE BOOKING
+===================================================== */
+
 async function confirmBooking(){
   clearMessage("bookingMessage");
-  if(!currentUser){message("bookingMessage","Please log in again.");return;}
+
+  if(!currentUser){
+    showMessage("bookingMessage","Please log in again.");
+    return;
+  }
 
   const slotId=Number($("availabilitySlot").value);
-  if(!slotId||!availableSlots.some(s=>Number(s.id)===slotId)){
-    message("bookingMessage","Select an available session.");
+
+  if(!slotId || !availableSlots.some(s=>Number(s.id)===slotId)){
+    showMessage("bookingMessage","Please select an available session.");
     return;
   }
 
@@ -617,21 +708,34 @@ async function confirmBooking(){
       p_availability_id:slotId,
       p_duration_minutes:60
     });
+
     if(error)throw error;
 
     await loadBookings();
     closeBooking();
-    alert("Booking request created. Booking ID: "+data+". Payment is pending.");
+
+    alert(
+      "Booking request created successfully.\n"+
+      "Booking ID: "+data+"\n"+
+      "Payment status: Pending"
+    );
+
   }catch(error){
-    console.error(error);
-    message("bookingMessage",error.message||"Booking failed. The slot may have been taken.");
+    console.error("Booking error:",error);
+    showMessage(
+      "bookingMessage",
+      error.message || "Booking failed. The slot may no longer be available."
+    );
   }finally{
     button.disabled=false;
     button.textContent="Confirm Booking";
   }
 }
 
-/* BOOKING HISTORY */
+/* =====================================================
+   CUSTOMER BOOKING HISTORY
+===================================================== */
+
 async function loadBookings(){
   const {data,error}=await db.from("bookings")
     .select("id,booking_date,booking_time,price,status,payment_status,duration_minutes,session_type,trainer:trainers(name)")
@@ -639,49 +743,77 @@ async function loadBookings(){
     .order("created_at",{ascending:false});
 
   if(error)throw error;
-  bookings=data||[];
+
+  bookings=data || [];
   renderBookings();
 }
 
 function renderBookings(){
-  $("bookingList").innerHTML=bookings.length?bookings.map(b=>`
-    <div class="trainer">
-      <h3>${escapeHTML(b.trainer?.name||"Trainer")}</h3>
-      <p class="muted">Date: ${escapeHTML(b.booking_date)}</p>
-      <p class="muted">Time: ${escapeHTML(b.booking_time)}</p>
-      <p class="price">₹${Number(b.price).toFixed(2)}</p>
-      <p class="muted">Session: ${escapeHTML(b.session_type)}</p>
-      <p class="muted">Booking: ${escapeHTML(b.status)}</p>
-      <p class="muted">Payment: ${escapeHTML(b.payment_status)}</p>
-    </div>
-  `).join(""):'<p class="muted">No bookings yet.</p>';
+  $("bookingList").innerHTML=bookings.length
+    ? bookings.map(booking=>`
+      <div class="trainer">
+        <h3>${escapeHTML(booking.trainer?.name || "Trainer")}</h3>
+        <p class="muted">Date: ${escapeHTML(booking.booking_date)}</p>
+        <p class="muted">Time: ${escapeHTML(booking.booking_time)}</p>
+        <p class="price">₹${Number(booking.price).toFixed(2)}</p>
+        <p class="muted">Session: ${escapeHTML(booking.session_type)}</p>
+        <p class="muted">Booking status: ${escapeHTML(booking.status)}</p>
+        <p class="muted">Payment status: ${escapeHTML(booking.payment_status)}</p>
+      </div>
+    `).join("")
+    : '<p class="muted">No bookings yet.</p>';
 }
 
-/* RESTORE SESSION AFTER PAGE LOAD / OAUTH REDIRECT */
+/* =====================================================
+   RESTORE EXISTING SESSION
+===================================================== */
+
 async function restoreSession(){
   const {data,error}=await db.auth.getSession();
+
   if(error){
     console.error(error);
-    message("loginMessage",error.message);
+    showMessage("loginMessage",error.message);
     return;
   }
 
   if(data.session){
+    currentUser=data.session.user;
+
     try{
-      await handleAuthenticatedUser();
-    }catch(e){
-      console.error(e);
-      message("loginMessage",e.message||"Unable to load your account.");
+      const {data:profile,error:profileError}=await db.from("profiles")
+        .select("phone")
+        .eq("id",currentUser.id)
+        .maybeSingle();
+
+      if(profileError)throw profileError;
+
+      currentPhone=profile?.phone || "";
+
+      if(currentPhone){
+        await loadDashboard();
+      }else{
+        hide("loginPage");
+        show("profilePage");
+      }
+
+    }catch(error){
+      console.error(error);
+      showMessage("loginMessage",error.message || "Unable to restore your account.");
     }
   }
 }
 
-/* AUTH STATE CHANGES */
+/* =====================================================
+   AUTH STATE LISTENER
+===================================================== */
+
 db.auth.onAuthStateChange((event,session)=>{
   if(event==="SIGNED_OUT"){
     currentUser=null;
     currentPhone="";
     bookings=[];
+
     hide("dashboardPage");
     hide("programPage");
     hide("profilePage");
@@ -691,6 +823,7 @@ db.auth.onAuthStateChange((event,session)=>{
 });
 
 document.addEventListener("DOMContentLoaded",restoreSession);
+
 </script>
 </body>
 </html>
